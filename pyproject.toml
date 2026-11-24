@@ -11,7 +11,7 @@ requires-python = ">=3.10,<3.11"
 where = ["src"]
 
 [tool.setuptools.package-data]
-speaker_anon = ["web/*", "web/assets/*", "web/audio/*"]
+speaker_anon = ["web/*", "web/assets/*", "web/audio/*", "web/casebook/*", "web/casebook/audio/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
