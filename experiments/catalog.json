@@ -1,0 +1,62 @@
+{
+  "main40": {
+    "description": "40人四条件主实验；已有结果优先执行verify，不重复推理",
+    "evidence": "local evidence (download or regenerate; not committed)",
+    "stages": {
+      "verify": [
+        "experiments/main/analyze_main40.py",
+        "--verify-only"
+      ],
+      "status": [
+        "experiments/main/monitor_main40.py"
+      ],
+      "prepare": [
+        "experiments/main/run_main40.py",
+        "--prepare"
+      ],
+      "run": [
+        "experiments/main/run_main40.py",
+        "--run"
+      ]
+    },
+    "group": "main"
+  },
+  "multiutterance": {
+    "description": "固定注册端，聚合1/3/5条匿名测试录音",
+    "evidence": "local evidence (download or regenerate; not committed)",
+    "stages": {
+      "verify": [
+        "experiments/bonus/verify_bonus_independent.py"
+      ],
+      "main": [
+        "experiments/bonus/run_bonus_multiutterance.py",
+        "main"
+      ],
+      "duration": [
+        "experiments/bonus/run_bonus_multiutterance.py",
+        "duration"
+      ]
+    },
+    "group": "bonus"
+  },
+  "independent-combo": {
+    "group": "bonus",
+    "description": "独立VCTK数据上的组合方案验证",
+    "evidence": "local evidence (download or regenerate; not committed)",
+    "stages": {
+      "verify": [
+        "experiments/independent_combo/verify.py"
+      ]
+    }
+  },
+  "final-bonus-supplement": {
+    "group": "bonus",
+    "description": "独立数据上的最后一轮消融与固定案例",
+    "evidence": "local evidence (download or regenerate; not committed)",
+    "stages": {
+      "verify": [
+        "experiments/final_bonus_supplement/verify.py"
+      ]
+    }
+  }
+}

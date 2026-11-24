@@ -1,0 +1,25 @@
+schema_version: 1
+source_commit: 22c298edfa3ef92accf347053cd00826702a2c0d
+resource_lock: configs/resources.lock.json
+device: cpu
+asr_device: cpu
+sample_rate: 16000
+batch_size: 1
+target_speaker: "6081"
+f0_transformation: ""
+seed: 2026
+min_seconds: 3
+max_seconds: 20
+max_upload_bytes: 10485760
+queue_capacity: 4
+formats: [WAV, FLAC]
+output_subtype: FLOAT
+silence_rms: 0.000001
+cache: true
+models_dir: models
+data_dir: data
+output_dir: outputs
+asr_url: http://127.0.0.1:8001
+asr_timeout: 600
+normalization_version: english_ascii_apostrophe_v1
+

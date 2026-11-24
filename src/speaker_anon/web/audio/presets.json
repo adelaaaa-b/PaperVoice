@@ -1,0 +1,32 @@
+{
+  "voices": [
+    {
+      "id": "voice-01",
+      "name": "Voice 01",
+      "target_speaker": "26",
+      "description": "Higher-pitched male preset; child age is not verified",
+      "preview_url": "/static/audio/voice-01.wav",
+      "preview_variant": "vq48",
+      "audio_sha256": "9ff4361aa5a74aae83945d14403354fe15670b7d49a9de9268bb31a7d58d0842"
+    },
+    {
+      "id": "voice-02",
+      "name": "Voice 02",
+      "target_speaker": "4051",
+      "description": "Female voice · B style, higher pitch and lively intonation",
+      "preview_url": "/static/audio/voice-02.wav?v=bright-b-67a057ad4fe2",
+      "preview_variant": "vq48",
+      "audio_sha256": "67a057ad4fe2e7249177ba4a33fd87c9c70fbd21fef2022f923577b6137bc92e",
+      "style": "bright_b_v1"
+    },
+    {
+      "id": "voice-03",
+      "name": "Voice 03",
+      "target_speaker": "6081",
+      "description": "Lower-pitched male preset",
+      "preview_url": "/static/audio/voice-03.wav",
+      "preview_variant": "vq48",
+      "audio_sha256": "c97af402f70169a14ce2fa5e73d747223d268200f9cdc26d3bd5ce75f1988e3f"
+    }
+  ]
+}

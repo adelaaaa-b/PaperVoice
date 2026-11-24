@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "resources": {
+    "no_vq": {
+      "url": "https://github.com/deep-privacy/SA-toolkit/releases/download/hifigan_bn_tdnnf_wav2vec2_100h_aug_v1/final.pt",
+      "path": "models/no_vq/final.pt",
+      "revision": "hifigan_bn_tdnnf_wav2vec2_100h_aug_v1",
+      "bytes": 1369046097,
+      "sha256": "3d238bae9e76bc55aaeb8bc9fac9a8980bb9e415ad643225de293fe0bf873b17",
+      "downloaded_at": "2026-10-28T18:25:56.210686+00:00"
+    },
+    "vq48": {
+      "url": "https://github.com/deep-privacy/SA-toolkit/releases/download/hifigan_bn_tdnnf_wav2vec2_vq_48_v1/final.pt",
+      "path": "models/vq48/final.pt",
+      "revision": "hifigan_bn_tdnnf_wav2vec2_vq_48_v1",
+      "bytes": 1369146117,
+      "sha256": "559b5058aaddecc32f40e97e43d6378e78a51fa9c4e971b52df0e660d9c34e65",
+      "downloaded_at": "2026-10-28T18:28:46.883686+00:00"
+    },
+    "no_vq_conf": {
+      "url": "https://github.com/deep-privacy/SA-toolkit/releases/download/bn_tdnnf_wav2vec2_100h_aug_v1/conf.pt",
+      "path": "third_party/SA-toolkit/egs/asr/librispeech/exp/chain/bn_tdnnf_wav2vec2_100h_aug/conf.pt",
+      "revision": "bn_tdnnf_wav2vec2_100h_aug_v1",
+      "bytes": 617,
+      "sha256": "2aecf08bc54aaa7ae9671d1fa7e243db581a9fa2cccc005142bbe715c53db8d9",
+      "downloaded_at": "2026-10-28T18:28:48.200734+00:00"
+    },
+    "vq48_conf": {
+      "url": "https://github.com/deep-privacy/SA-toolkit/releases/download/bn_tdnnf_wav2vec2_vq_48_v1/conf.pt",
+      "path": "third_party/SA-toolkit/egs/asr/librispeech/exp/chain/bn_tdnnf_wav2vec2_vq_48/conf.pt",
+      "revision": "bn_tdnnf_wav2vec2_vq_48_v1",
+      "bytes": 681,
+      "sha256": "760e7f50eeb291cea4bbce1c0529c49738db823498f2a0b2ca56651812fd7d2d",
+      "downloaded_at": "2026-10-28T18:28:49.273948+00:00"
+    },
+    "asv": {
+      "url": "https://github.com/deep-privacy/SA-toolkit/releases/download/resnet_v1/final.jit",
+      "path": "models/asv/resnet_v1/final.jit",
+      "revision": "resnet_v1",
+      "bytes": 33589148,
+      "sha256": "07c354bc1f601df7bf7771fca158c33da272461347d88c7c754968ae2e012ab4",
+      "downloaded_at": "2026-10-28T18:28:54.028265+00:00"
+    },
+    "speechbrain/asr-wav2vec2-librispeech/hyperparams.yaml": {
+      "url": "https://huggingface.co/speechbrain/asr-wav2vec2-librispeech/resolve/356e347b73885161e8996d9a79b6588dc8bf9f9b/hyperparams.yaml",
+      "path": "models/asr/speechbrain/hyperparams.yaml",
+      "revision": "356e347b73885161e8996d9a79b6588dc8bf9f9b",
+      "bytes": 1814,
+      "sha256": "e26bdaa0db7b85da7490b7e23d0f806758245956235e0a6e516239598b42973f",
+      "downloaded_at": "2026-10-28T18:28:54.931930+00:00"
+    },
+    "speechbrain/asr-wav2vec2-librispeech/asr.ckpt": {
+      "url": "https://huggingface.co/speechbrain/asr-wav2vec2-librispeech/resolve/356e347b73885161e8996d9a79b6588dc8bf9f9b/asr.ckpt",
+      "path": "models/asr/speechbrain/asr.ckpt",
+      "revision": "356e347b73885161e8996d9a79b6588dc8bf9f9b",
+      "bytes": 8526821,
+      "sha256": "d859bb4fa9e63d6645c8f4693437cf09896133a95f036d53d48d1a61ea443d7e",
+      "downloaded_at": "2026-10-28T18:28:57.984605+00:00"
+    },
+    "speechbrain/asr-wav2vec2-librispeech/wav2vec2.ckpt": {
+      "url": "https://huggingface.co/speechbrain/asr-wav2vec2-librispeech/resolve/356e347b73885161e8996d9a79b6588dc8bf9f9b/wav2vec2.ckpt",
+      "path": "models/asr/speechbrain/wav2vec2.ckpt",
+      "revision": "356e347b73885161e8996d9a79b6588dc8bf9f9b",
+      "bytes": 1261920693,
+      "sha256": "c4c9a695eee6c61eb6c0452d693db18e682642042525a88ca80430673a90abc8",
+      "downloaded_at": "2026-10-28T18:31:26.818103+00:00"
+    },
+    "speechbrain/asr-wav2vec2-librispeech/tokenizer.ckpt": {
+      "url": "https://huggingface.co/speechbrain/asr-wav2vec2-librispeech/resolve/356e347b73885161e8996d9a79b6588dc8bf9f9b/tokenizer.ckpt",
+      "path": "models/asr/speechbrain/tokenizer.ckpt",
+      "revision": "356e347b73885161e8996d9a79b6588dc8bf9f9b",
+      "bytes": 426,
+      "sha256": "28129425176b22cdc33e21f8b2edfdffc74b41ff441e54ec6daa8d5d739ab320",
+      "downloaded_at": "2026-10-28T18:31:28.247631+00:00"
+    },
+    "facebook/wav2vec2-large-960h-lv60-self/config.json": {
+      "url": "https://huggingface.co/facebook/wav2vec2-large-960h-lv60-self/resolve/54074b1c16f4de6a5ad59affb4caa8f2ea03a119/config.json",
+      "path": "models/asr/base/config.json",
+      "revision": "54074b1c16f4de6a5ad59affb4caa8f2ea03a119",
+      "bytes": 1606,
+      "sha256": "bcb82b508db66c6772b34a978bcc6a411f9ea99c33cd9dee337119b5f6ddb797",
+      "downloaded_at": "2026-10-28T18:31:29.056834+00:00"
+    },
+    "facebook/wav2vec2-large-960h-lv60-self/preprocessor_config.json": {
+      "url": "https://huggingface.co/facebook/wav2vec2-large-960h-lv60-self/resolve/54074b1c16f4de6a5ad59affb4caa8f2ea03a119/preprocessor_config.json",
+      "path": "models/asr/base/preprocessor_config.json",
+      "revision": "54074b1c16f4de6a5ad59affb4caa8f2ea03a119",
+      "bytes": 158,
+      "sha256": "c403ce09975b90dff0dd8302c42d422e9de1f166cd7772df23490069893cb0cf",
+      "downloaded_at": "2026-10-28T18:31:29.862342+00:00"
+    },
+    "facebook/wav2vec2-large-960h-lv60-self/pytorch_model.bin": {
+      "url": "https://huggingface.co/facebook/wav2vec2-large-960h-lv60-self/resolve/54074b1c16f4de6a5ad59affb4caa8f2ea03a119/pytorch_model.bin",
+      "path": "models/asr/base/pytorch_model.bin",
+      "revision": "54074b1c16f4de6a5ad59affb4caa8f2ea03a119",
+      "bytes": 1262055246,
+      "sha256": "00b604cf4d28e86559e8adaeb3a186daa89dc37f5ab216771a0a15a26db0de9f",
+      "downloaded_at": "2026-10-28T18:33:57.698824+00:00"
+    },
+    "facebook/wav2vec2-large-960h-lv60-self/tokenizer_config.json": {
+      "url": "https://huggingface.co/facebook/wav2vec2-large-960h-lv60-self/resolve/54074b1c16f4de6a5ad59affb4caa8f2ea03a119/tokenizer_config.json",
+      "path": "models/asr/base/tokenizer_config.json",
+      "revision": "54074b1c16f4de6a5ad59affb4caa8f2ea03a119",
+      "bytes": 162,
+      "sha256": "c9a86ca4c3d72d4cda976512cd786cc65d87fe22afcd4164c8470f1dde7c9758",
+      "downloaded_at": "2026-10-28T18:33:58.501024+00:00"
+    },
+    "facebook/wav2vec2-large-960h-lv60-self/vocab.json": {
+      "url": "https://huggingface.co/facebook/wav2vec2-large-960h-lv60-self/resolve/54074b1c16f4de6a5ad59affb4caa8f2ea03a119/vocab.json",
+      "path": "models/asr/base/vocab.json",
+      "revision": "54074b1c16f4de6a5ad59affb4caa8f2ea03a119",
+      "bytes": 291,
+      "sha256": "19727f8944fe6459fc3f240ae2c198395b740f6a029bd23e06656266b83bcf64",
+      "downloaded_at": "2026-10-28T18:33:59.291820+00:00"
+    },
+    "facebook/wav2vec2-large-960h-lv60-self/special_tokens_map.json": {
+      "url": "https://huggingface.co/facebook/wav2vec2-large-960h-lv60-self/resolve/54074b1c16f4de6a5ad59affb4caa8f2ea03a119/special_tokens_map.json",
+      "path": "models/asr/base/special_tokens_map.json",
+      "revision": "54074b1c16f4de6a5ad59affb4caa8f2ea03a119",
+      "bytes": 85,
+      "sha256": "bb7068de1150661a10b55f9e4b12a0e77af8bf91f5e45e1b58afaf1d0e17f675",
+      "downloaded_at": "2026-10-28T18:34:00.078227+00:00"
+    },
+    "dev-clean": {
+      "url": "https://www.openslr.org/resources/12/dev-clean.tar.gz",
+      "path": "data/archives/dev-clean.tar.gz",
+      "revision": "LibriSpeech-12",
+      "bytes": 337926286,
+      "sha256": "76f87d090650617fca0cac8f88b9416e0ebf80350acb97b343a85fa903728ab3",
+      "downloaded_at": "2026-10-28T18:38:15.519989+00:00"
+    },
+    "test-clean": {
+      "url": "https://www.openslr.org/resources/12/test-clean.tar.gz",
+      "path": "data/archives/test-clean.tar.gz",
+      "revision": "LibriSpeech-12",
+      "bytes": 346663984,
+      "sha256": "39fde525e59672dc6d1551919b1478f724438a95aa55f874b576be21967e6c23",
+      "downloaded_at": "2026-10-28T18:43:17.343323+00:00"
+    }
+  }
+}

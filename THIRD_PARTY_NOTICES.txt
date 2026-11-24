@@ -1,0 +1,22 @@
+PaperVoice third-party sources
+
+Paper: Champion et al., Are disentangled representations all you need to build speaker anonymization systems?, Interspeech 2022.
+https://www.isca-archive.org/interspeech_2022/pierre22_interspeech.pdf
+
+SA-toolkit code and published model resources:
+https://github.com/deep-privacy/SA-toolkit
+Pinned commit: 22c298edfa3ef92accf347053cd00826702a2c0d.
+Upstream code retains its own Apache-2.0 license and notices. Model resources retain their original terms; supplying an archive does not change their license.
+
+ASR: speechbrain/asr-wav2vec2-librispeech, facebook/wav2vec2-large-960h-lv60-self.
+Experimental reader: Systran/faster-whisper-small.en, rhasspy/piper-voices (Lessac medium).
+Pinned revisions and download addresses: configs/resources.lock.json and experiments/text_resynthesis/fetch.py.
+Piper MODEL_CARD is included with reader weights.
+
+Public audio: LibriSpeech, https://www.openslr.org/12/.
+Bundled sample attribution/license: src/speaker_anon/web/audio/ATTRIBUTION.txt and LICENSE-LibriSpeech.txt.
+Full research corpus license accompanies the evidence archive.
+
+Fonts: DM Sans and Patrick Hand, SIL Open Font License. License texts are in src/speaker_anon/web/assets/.
+UI artwork source: https://www.figma.com/design/tobUrFgSizsWNbJifyDT9C?node-id=22-2181 .
+Retain the original attribution; do not present the portraits as actual source speakers.

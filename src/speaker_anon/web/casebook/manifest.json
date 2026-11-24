@@ -1,0 +1,76 @@
+{
+  "source": "main40_20261029 frozen experiment",
+  "case_ids": [
+    "2094-142345-0027",
+    "2300-131720-0012",
+    "7729-102255-0019",
+    "8555-292519-0009"
+  ],
+  "audio": {
+    "2094-142345-0027_original.wav": {
+      "sha256": "45d53af654944230567d2dd8b1cd25589346565220e2f30f1b301866558a9f82",
+      "source": "outputs/benchmarks/main40_20261029/new20_baseline/audio/original/2094-142345-0027.wav"
+    },
+    "2094-142345-0027_no_vq.wav": {
+      "sha256": "8fd71340ad21a5d468a9c3664b38742ab11cc29309a89d1c2a6f5d8a8aaf704c",
+      "source": "outputs/benchmarks/main40_20261029/new20_baseline/audio/no_vq/2094-142345-0027.wav"
+    },
+    "2094-142345-0027_vq48.wav": {
+      "sha256": "23043c406ad637734717c2bdaf1c71e81432e94b88a1940cbbcf198af67be40f",
+      "source": "outputs/benchmarks/main40_20261029/new20_baseline/audio/vq48/2094-142345-0027.wav"
+    },
+    "2094-142345-0027_vq48_f0_snr15.wav": {
+      "sha256": "d03029f0dbd0d1cdb6b06a3d873e89762759dfbc16f6675fa49d3386c48e6a17",
+      "source": "outputs/benchmarks/main40_20261029/seed_2026/audio/vq48_f0_snr15/2094-142345-0027.wav"
+    },
+    "2300-131720-0012_original.wav": {
+      "sha256": "232f4d77c7e1f660497c310a9be3c6970c06f43b30f36683f6d21754744c0a88",
+      "source": "outputs/benchmarks/test_mini/audio/original/2300-131720-0012.wav"
+    },
+    "2300-131720-0012_no_vq.wav": {
+      "sha256": "b24cce2d41d7c7309a6ec8560f73128e1784c846896d93ec531bfe5464e9b9b8",
+      "source": "outputs/benchmarks/test_mini/audio/no_vq/2300-131720-0012.wav"
+    },
+    "2300-131720-0012_vq48.wav": {
+      "sha256": "06aa46eb4f6388bc3b514e0262ad6b8a7621a5388db707c9e46d0239daca07c6",
+      "source": "outputs/benchmarks/test_mini/audio/vq48/2300-131720-0012.wav"
+    },
+    "2300-131720-0012_vq48_f0_snr15.wav": {
+      "sha256": "cbca0e4cff287776cfb1f0c323268460e3b250b6ea6cf03cbcfcc7f6a41c1005",
+      "source": "outputs/benchmarks/main40_20261029/seed_2026/audio/vq48_f0_snr15/2300-131720-0012.wav"
+    },
+    "7729-102255-0019_original.wav": {
+      "sha256": "9594aa172a6d04f39296cd72658e43cab9009762b323c63d7fce797ea31fd81a",
+      "source": "outputs/benchmarks/test_mini/audio/original/7729-102255-0019.wav"
+    },
+    "7729-102255-0019_no_vq.wav": {
+      "sha256": "cb37a3096134e507b178f096b0fde18238c14a2ed0bedde0458c0e71ec242d17",
+      "source": "outputs/benchmarks/test_mini/audio/no_vq/7729-102255-0019.wav"
+    },
+    "7729-102255-0019_vq48.wav": {
+      "sha256": "f1ea641367f3ef9c1a38e696add617ff3d140d0504df810f08ba50ce2bcff56d",
+      "source": "outputs/benchmarks/test_mini/audio/vq48/7729-102255-0019.wav"
+    },
+    "7729-102255-0019_vq48_f0_snr15.wav": {
+      "sha256": "0cb094a74f76763c9556e9ddad8ad7aeef895384f038c35f42285f7e83c2b200",
+      "source": "outputs/benchmarks/main40_20261029/seed_2026/audio/vq48_f0_snr15/7729-102255-0019.wav"
+    },
+    "8555-292519-0009_original.wav": {
+      "sha256": "7f3dacca422b4e00af63203fa05ecd3ce39abaf65456a450e23eaf6de03a93c9",
+      "source": "outputs/benchmarks/main40_20261029/new20_baseline/audio/original/8555-292519-0009.wav"
+    },
+    "8555-292519-0009_no_vq.wav": {
+      "sha256": "f537c0df0dce7b1989df762f05ea2e07ac1d76dd3229ac2c7aa61a332b8e20a6",
+      "source": "outputs/benchmarks/main40_20261029/new20_baseline/audio/no_vq/8555-292519-0009.wav"
+    },
+    "8555-292519-0009_vq48.wav": {
+      "sha256": "49d2dc042a5ab18d8396d7392d9a87c4af148537a3df7b1e14c9fcdb87e8f461",
+      "source": "outputs/benchmarks/main40_20261029/new20_baseline/audio/vq48/8555-292519-0009.wav"
+    },
+    "8555-292519-0009_vq48_f0_snr15.wav": {
+      "sha256": "df8492832736d699e9a6f03c0e461378f354609194248a4bfa734b0bd00217f6",
+      "source": "outputs/benchmarks/main40_20261029/seed_2026/audio/vq48_f0_snr15/8555-292519-0009.wav"
+    }
+  },
+  "aggregate_statistics_sha256": "3eb89b4a2c73ebf24a232837b3dedf5f245c0f8d18e3fe92f590866a7e298b6c"
+}

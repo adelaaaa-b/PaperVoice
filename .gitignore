@@ -1,0 +1,21 @@
+# Local environments and caches
+.venv*/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+node_modules/
+.DS_Store
+*.log
+.env
+# Downloaded models, datasets, upstream source, generated evidence
+models/
+data/LibriSpeech/
+data/VCTK/
+data/smoke/
+outputs/
+reports/
+third_party/SA-toolkit/
+third_party/sa-source.tar.gz
+*.part
+*.download.lock
+configs/resources.lock.guard

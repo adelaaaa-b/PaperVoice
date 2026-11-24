@@ -1,0 +1,30 @@
+{
+  "version": "bonus_multiutterance_v1",
+  "question": "Does pooling 1/3/5 known-same-person anonymous interview excerpts expose more identity information?",
+  "data": "Frozen main40 LibriSpeech test-clean: 40 speakers, 20 F/20 M, 3 enrollment and 7 held-out test utterances each",
+  "target_speaker": "6081",
+  "conditions": ["original", "no_vq", "vq48", "f0_2026", "f0_2027", "f0_2028"],
+  "k": [1, 3, 5],
+  "subsets": "All combinations from each speaker's seven tests: 7,35,21. No outcome-based selection. Equal contribution per speaker within each k.",
+  "pooling": "L2-normalize each saved embedding, arithmetic mean, then L2-normalize. Enrollment is the fixed normalized mean of 3 separate enrollment embeddings.",
+  "attacks": {
+    "OA": "Original enrollment versus anonymized probe, frozen ResNet cosine; primary threat model.",
+    "AA": "Attacker can anonymize enrollment with known system/target/realized F0 seed; matched enrollment, fixed ResNet; supplementary optimistic access scenario, no evaluator retraining.",
+    "OA_centered": "Semi-informed diagnostic: subtract respective original/anonymous gallery means before cosine; gallery means use enrollment only, never test data.",
+    "AA_centered": "Subtract anonymous enrollment-gallery mean from both anonymous enrollment and pooled probe before cosine; supplementary diagnostic, not a defense."
+  },
+  "scoring": "20 same-sex gallery candidates; one genuine and 19 impostors per probe; full-ROC linear-interpolated EER; report F/M separately and arithmetic sex macro. No test-selected threshold or score sign flipping.",
+  "primary_endpoint": "OA VQ48 sex-macro EER(k=5) minus EER(k=1); negative means easier verification",
+  "secondary_endpoints": ["All conditions and attacks at every k", "Closed-set same-sex Top1 (20 candidates; chance 5%; tied maxima share credit)", "F0 three-seed metric mean versus VQ48 at k=5", "VQ48 versus noVQ at k=5"],
+  "uncertainty": {"replicates": 2000, "seed": 11032026, "method": "Paired sex-stratified probe-speaker bootstrap, percentile 95% CI; same speaker weights for all conditions/k; gallery and three F0 seeds fixed. Secondary intervals descriptive, no multiple-testing significance claims."},
+  "duration_control": {"total_seconds": 3, "conditions": ["original", "vq48"], "panels": 7, "design": "Seeded per-speaker permutation, seven cyclic windows with k=1/3/5; central 3/k seconds of each waveform concatenated to exactly 48000 samples; one ASV embedding per concatenation; all speakers, each test clip appears exactly k times at each k.", "seed": 31032026, "attacks": ["OA"], "limitation": "Secondary fixed-duration sensitivity only: pooling operation and phonetic boundaries differ from main embedding averaging; cannot alone isolate number of releases causally."},
+  "mechanism": ["Within-source versus between-source anonymous cosine distributions (enrollment/test disjoint)", "Enrollment-only common-component removal; report all attack variants regardless of outcome", "Exact duplicate-embedding negative control: repeating the identical vector adds no information", "Raw full-utterance total duration and score-margin changes"],
+  "candidate_mitigation": "Pre-existing VQ48 and 15dB F0 perturbation evaluated under accumulation. They are original-paper modules, not a newly invented improvement. Do not claim +5 novel-method validation from these comparisons alone.",
+  "failure_policy": "Fail on missing/duplicate/nonfinite data; never silently drop speakers or clips. Save errors and resume only compatible checkpoints.",
+  "stop_rule": "Fixed 40 speakers/all declared subsets; no expansion or parameter tuning based on observed results.",
+  "training": false,
+  "paid_compute": false,
+  "known_results": "Main40 single-utterance metrics were already known; this is a timestamped local analysis freeze, not independent preregistration or a fresh confirmatory sample.",
+  "novelty": "Course extension of Champion et al. 2022, not first-ever multi-utterance attack; cite Garg et al., arXiv:2607.19636 (2026).",
+  "scope": "Controlled proxy for repeated interview release using audiobook speech; not real interviews, no unconditional privacy guarantee, no exact original-paper-table reproduction."
+}
