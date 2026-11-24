@@ -26,13 +26,15 @@ PaperVoice 是基于 [SA-toolkit](https://github.com/deep-privacy/SA-toolkit) �
 
 ### 权重获取
 
-当前可使用以下**官方来源**，`manage.py resources` 会按 `configs/resources.lock.json` 下载并核对 SHA-256：
+[百度网盘：PaperVoice 权重上传包](https://pan.baidu.com/s/1BQFzr-3dLAXJgb_mTaGBfQ)，提取码：`3t8k`。该文件夹的分享设置为永久有效，包含本项目使用的 22 个模型权重与配置文件，以及 `SHA256SUMS.txt` 校验清单；不包含 LibriSpeech 或 VCTK 语料。下载后先在文件夹内运行 `shasum -a 256 -c SHA256SUMS.txt`，全部显示 `OK` 后，将其中的 `models/` 和 `third_party/` 按原相对路径放到项目根目录。`third_party/SA-toolkit` 的其余源码仍须先按下文运行 `tools/bootstrap_source.py` 获取。
+
+也可以使用以下**官方来源**，`manage.py resources` 会按 `configs/resources.lock.json` 下载并核对 SHA-256：
 
 - 网页所需的 [VQ48 模型权重](https://github.com/deep-privacy/SA-toolkit/releases/download/hifigan_bn_tdnnf_wav2vec2_vq_48_v1/final.pt)；对应配置文件也由资源命令下载。
 - 主实验另需 [无 VQ 模型权重](https://github.com/deep-privacy/SA-toolkit/releases/download/hifigan_bn_tdnnf_wav2vec2_100h_aug_v1/final.pt) 和 [ResNet 声纹评价器](https://github.com/deep-privacy/SA-toolkit/releases/download/resnet_v1/final.jit)。
 - ASR 评价权重及其余配置文件的固定下载地址见 `configs/resources.lock.json`；用 `python manage.py resources --scope evaluation` 获取。
 
-独立文字重合成实验另需 Whisper/Piper 权重，固定版本和校验值见 `experiments/text_resynthesis/reader-sha256.json`，使用 `python experiments/text_resynthesis/fetch.py` 获取。这些权重与主实验资源分开。以上链接是上游公开源，尚不是本项目网盘镜像。
+独立文字重合成实验另需 Whisper/Piper 权重，固定版本和校验值见 `experiments/text_resynthesis/reader-sha256.json`，使用 `python experiments/text_resynthesis/fetch.py` 获取。这些权重与主实验资源分开。百度网盘镜像与上述官方来源对应；两个校验清单分别记录主实验资源和文字重合成资源的固定哈希。
 
 ```bash
 python3.10 -m venv .venv-core
