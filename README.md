@@ -24,6 +24,16 @@ PaperVoice 是基于 [SA-toolkit](https://github.com/deep-privacy/SA-toolkit) �
 
 需要 Python 3.10。模型体积较大，仓库不包含权重、公开语料、上游第三方源码或运行生成的音频。资源 URL、版本、大小和 SHA-256 见 `configs/resources.lock.json`。
 
+### 权重获取
+
+当前可使用以下**官方来源**，`manage.py resources` 会按 `configs/resources.lock.json` 下载并核对 SHA-256：
+
+- 网页所需的 [VQ48 模型权重](https://github.com/deep-privacy/SA-toolkit/releases/download/hifigan_bn_tdnnf_wav2vec2_vq_48_v1/final.pt)；对应配置文件也由资源命令下载。
+- 主实验另需 [无 VQ 模型权重](https://github.com/deep-privacy/SA-toolkit/releases/download/hifigan_bn_tdnnf_wav2vec2_100h_aug_v1/final.pt) 和 [ResNet 声纹评价器](https://github.com/deep-privacy/SA-toolkit/releases/download/resnet_v1/final.jit)。
+- ASR 评价权重及其余配置文件的固定下载地址见 `configs/resources.lock.json`；用 `python manage.py resources --scope evaluation` 获取。
+
+独立文字重合成实验另需 Whisper/Piper 权重，固定版本和校验值见 `experiments/text_resynthesis/reader-sha256.json`，使用 `python experiments/text_resynthesis/fetch.py` 获取。这些权重与主实验资源分开。以上链接是上游公开源，尚不是本项目网盘镜像。
+
 ```bash
 python3.10 -m venv .venv-core
 .venv-core/bin/python -m pip install -r configs/requirements-core.lock.txt
