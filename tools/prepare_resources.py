@@ -18,7 +18,7 @@ def checksum(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--scope', choices=['product', 'evaluation'], default='product')
+    parser.add_argument('--scope', choices=['product', 'evaluation', 'data'], default='product')
     parser.add_argument('--verify-only', action='store_true')
     args = parser.parse_args()
     resources = json.loads((ROOT/'configs/resources.lock.json').read_text())['resources']
@@ -26,6 +26,8 @@ def main():
         if args.scope == 'product' and key not in ('vq48', 'vq48_conf'):
             continue
         if args.scope == 'evaluation' and item['path'].startswith('data/'):
+            continue
+        if args.scope == 'data' and not item['path'].startswith('data/'):
             continue
         path = ROOT/item['path']
         if path.is_file():

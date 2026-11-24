@@ -54,6 +54,9 @@
     "description": "独立数据上的最后一轮消融与固定案例",
     "evidence": "local evidence (download or regenerate; not committed)",
     "stages": {
+      "prepare": [
+        "experiments/final_bonus_supplement/prepare.py"
+      ],
       "verify": [
         "experiments/final_bonus_supplement/verify.py"
       ]

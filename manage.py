@@ -23,7 +23,7 @@ def main():
     serve.add_argument('--host', default='127.0.0.1')
     serve.add_argument('--port', type=int, default=8000)
     resources = sub.add_parser('resources', help='Verify or fetch pinned resources')
-    resources.add_argument('--scope', choices=['product', 'evaluation'], default='product')
+    resources.add_argument('--scope', choices=['product', 'evaluation', 'data'], default='product')
     resources.add_argument('--verify-only', action='store_true')
     sub.add_parser('asr', help='Start the evaluation-only ASR worker')
     sub.add_parser('test', help='Run unit tests')

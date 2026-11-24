@@ -38,7 +38,7 @@ PaperVoice 复现 Champion 等人在 Interspeech 2022 发表的论文 [*Are dise
 
 ## 2. 安装与启动
 
-运行环境为 Python 3.10。请在项目根目录执行命令。模型、语料、生成音频和实验逐条证据分别保存在 `models/`、`data/`、`outputs/` 等本地目录。
+运行环境为 Python 3.10。请在项目根目录执行命令。首次安装需要联网取得固定版本的推理代码及实验语料；权重下载包约 5.5 GB，全量实验还需要为语料和中间结果预留空间。权重校验分别给出 macOS、Linux 和 Windows 命令；后续安装与实验命令按 macOS/Linux shell 书写。当前推理与实验代码使用 POSIX 文件锁、信号及虚拟环境路径，原生 Windows 仅适用下面的权重校验步骤。模型、语料、生成音频和实验逐条证据分别保存在 `models/`、`data/`、`outputs/` 等本地目录。
 
 ### 2.1 权重
 
@@ -52,6 +52,24 @@ shasum -a 256 -c SHA256SUMS.txt
 
 # Linux
 sha256sum -c SHA256SUMS.txt
+```
+
+Windows PowerShell：
+
+```powershell
+Get-Content .\SHA256SUMS.txt | ForEach-Object {
+    if ($_ -match '^([0-9a-fA-F]{64})\s+(.+)$') {
+        $expected = $Matches[1]
+        $file = $Matches[2].TrimStart('*')
+        $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash
+        if ($actual -ine $expected) {
+            throw "SHA-256 mismatch: $file"
+        }
+        Write-Output "OK $file"
+    } else {
+        throw "Invalid checksum line: $_"
+    }
+}
 ```
 
 项目内的 `configs/resources.lock.json` 与 `experiments/text_resynthesis/reader-sha256.json` 固定了运行资源的校验值。
@@ -78,6 +96,12 @@ PKWRAP_CPP_EXT=no .venv-core/bin/python -m pip install --no-build-isolation -e "
 
 使用流程：录音或上传 → 选择并预听目标声音 → 提交转换 → 对比原音与匿名结果 → 下载结果。近期记录可以重新打开或删除；后端按会话管理工作区，默认保留 1 小时。
 
+服务就绪后，可使用内置样音检查真实上传、三种声音转换、下载、会话隔离与删除流程：
+
+```bash
+.venv-core/bin/python tools/verify_product_v04.py
+```
+
 ### 2.3 实验评价环境
 
 主实验的词错率评价使用独立的本地语音识别进程。需要运行评价时，在另一个终端启动：
@@ -97,6 +121,14 @@ python3.10 -m venv .venv-resynthesis
 ```
 
 相应权重已包含在上述百度网盘下载包中。
+
+### 2.4 语料准备
+
+主实验需要 LibriSpeech 的数据归档。下面的命令按固定校验清单取得并核验 `dev-clean`、`test-clean`；后续 `prepare-data` 会将归档解压到 `data/LibriSpeech/`。独立加分实验的 VCTK 样本由第 4 节的 `prepare.py` 和 `parquet_fetch.py` 按固定清单取得。
+
+```bash
+.venv-core/bin/python manage.py resources --scope data
+```
 
 ## 3. 主实验：40 人四条件比较
 
@@ -183,10 +215,15 @@ VQ48 的 OA EER 从单条的 **48.21%** 变为五条聚合的 **48.09%**，基�
 .venv-core/bin/python manage.py experiment independent-combo verify
 ```
 
-消融实验使用 `experiments/final_bonus_supplement/` 下的同名阶段脚本，并沿用上一步保存的样本清单、生成音频和配对抽样记录。已有完整本地证据时可执行：
+消融实验沿用上一步保存的样本清单、生成音频和配对抽样记录。先冻结消融协议与代码哈希，再依次生成音频、识别、评分、审计和固定案例：
 
 ```bash
-.venv-core/bin/python manage.py experiment independent-combo verify
+.venv-core/bin/python manage.py experiment final-bonus-supplement prepare
+.venv-core/bin/python experiments/final_bonus_supplement/bench.py
+.venv-core/bin/python experiments/final_bonus_supplement/asr.py
+.venv-core/bin/python experiments/final_bonus_supplement/score.py
+.venv-core/bin/python experiments/final_bonus_supplement/audit.py
+.venv-core/bin/python experiments/final_bonus_supplement/cases.py
 .venv-core/bin/python manage.py experiment final-bonus-supplement verify
 ```
 
@@ -280,6 +317,7 @@ VQ48 的 OA EER 从单条的 **48.21%** 变为五条聚合的 **48.09%**，基�
 | `independent_combo/accumulation_followup.py` | 单条到五条语音的补充诊断。 |
 | `independent_combo/requirements-data.txt` | 独立语料获取步骤的依赖。 |
 | `final_bonus_supplement/bench.py` | 生成仅文字重合成的消融音频。 |
+| `final_bonus_supplement/prepare.py` | 冻结消融协议、来源哈希和固定案例。 |
 | `final_bonus_supplement/asr.py` | 评价消融音频的识别结果。 |
 | `final_bonus_supplement/score.py` | 在相同配对抽样下计算消融结果。 |
 | `final_bonus_supplement/audit.py` | 核对消融运行的来源和覆盖情况。 |
@@ -317,3 +355,9 @@ VQ48 的 OA EER 从单条的 **48.21%** 变为五条聚合的 **48.09%**，基�
 主实验回答论文方法在固定 40 人协议下的内容保留与身份保护表现；加分实验回答多次发布匿名语音后的聚合风险，以及改动步骤是否带来可重复的改善。比较结果时，应同时核对注册/测试条件、聚合条数、WER、EER 和配对区间。
 
 仓库保存代码、固定协议、主实验汇总表与网页示例。权重通过上述百度网盘链接提供；语料和运行时逐条证据保存在对应本地目录。运行相应实验阶段可生成匿名音频、逐条评分和统计记录。
+
+## 7. 安装与运行验证
+
+2026 年 11 月 25 日在 macOS、Python 3.10 的干净检出中，按本页命令重新安装了核心、语音识别和文字重合成环境。22 个网盘文件全部通过 SHA-256 校验；网页模型进入就绪状态，内置样音的三种声音转换及会话、下载、删除流程通过 45 项实际接口检查；单条推理完成语音识别和声纹评价，文字重合成生成了可读取的 WAV；36 项自动测试通过。20 人基线清单和 40 人准备阶段的清单哈希与已完成实验一致，独立语料的 512 条候选清单哈希也一致。
+
+全量 40 人推理、256 条独立语料推理与最终消融没有在这次干净检出中重新执行。Linux 运行命令与 macOS 共用 POSIX 路径，但尚无独立机器的完整运行记录；原生 Windows 当前仅提供权重校验命令。
