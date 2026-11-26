@@ -901,6 +901,7 @@ function openOverlay(kind) {
     for (const [text, href] of [
       ["Home", "/"],
       ["How it works", "/how-it-works"],
+      ["Experiment cases", "/static/casebook/index.html"],
     ]) {
       const a = el("a", text);
       a.href = href;

@@ -156,6 +156,8 @@ WER 是词错率，越低表示内容保留越好。EER 是等错误率，在本
 
 主实验的完整汇总见 `results/main40_estimates.csv` 和 `results/main40_paired_differences.csv`。运行入口：
 
+项目随附 [主实验案例页](src/speaker_anon/web/casebook/index.html)：从固定实验中选取四条语音，展示原音、无 VQ、VQ48 和基频扰动条件的音频、逐条词错率、识别文本及音高曲线。启动网页后也可从导航进入 `/static/casebook/index.html`。案例用于解释单条语音的变化，总体结论以 40 人统计结果为准。
+
 ```bash
 .venv-core/bin/python manage.py experiment                 # 查看清单
 .venv-core/bin/python manage.py experiment main40 status   # 查看状态
@@ -337,6 +339,8 @@ VQ48 的 OA EER 从单条的 **48.21%** 变为五条聚合的 **48.09%**，基�
 | 文件或目录 | 作用 |
 | --- | --- |
 | `services/asr_worker.py` | 独立的本地语音识别评价服务。 |
+| `deploy/huawei/nginx.conf` | 已部署实例的 HTTPS 反向代理与请求大小配置。 |
+| `deploy/huawei/papervoice.service` | 已部署实例的后台服务、运行目录与重启策略。 |
 | `tools/bootstrap_source.py` | 准备并校验固定版本的本地推理代码。 |
 | `tools/prepare_resources.py` | 根据资源清单检查权重完整性。 |
 | `tools/verify_product_v04.py` | 使用内置音频检查网页转换流程。 |
@@ -356,7 +360,11 @@ VQ48 的 OA EER 从单条的 **48.21%** 变为五条聚合的 **48.09%**，基�
 
 仓库保存代码、固定协议、主实验汇总表与网页示例。权重通过上述百度网盘链接提供；语料和运行时逐条证据保存在对应本地目录。运行相应实验阶段可生成匿名音频、逐条评分和统计记录。
 
-## 7. 安装与运行验证
+## 7. 华为云部署
+
+PaperVoice 已部署在 [公开 HTTPS 入口](https://120.46.95.105/)。`deploy/huawei/nginx.conf` 将 HTTPS 请求转发到本机的 FastAPI 服务；`deploy/huawei/papervoice.service` 固定服务账户、运行目录、单进程启动和重启策略。2026 年 11 月 26 日检查时，线上首页与 `/readyz` 均返回 200，模型处于就绪状态。线上部署与仓库代码应使用同一版本；当前案例页随仓库提供，尚未同步到该线上实例。
+
+## 8. 安装与运行验证
 
 2026 年 11 月 25 日在 macOS、Python 3.10 的干净检出中，按本页命令重新安装了核心、语音识别和文字重合成环境。22 个网盘文件全部通过 SHA-256 校验；网页模型进入就绪状态，内置样音的三种声音转换及会话、下载、删除流程通过 45 项实际接口检查；单条推理完成语音识别和声纹评价，文字重合成生成了可读取的 WAV；36 项自动测试通过。20 人基线清单和 40 人准备阶段的清单哈希与已完成实验一致，独立语料的 512 条候选清单哈希也一致。
 
