@@ -2,9 +2,9 @@ import numpy as np
 import pytest
 import soundfile as sf
 import struct
-from speaker_anon.config import load_config
-from speaker_anon.config import digest
-from speaker_anon.audio import preprocess,pad_for_inference,trim_output,save_audio,AudioError
+from core.config import load_config
+from core.config import digest
+from core.audio import preprocess,pad_for_inference,trim_output,save_audio,AudioError
 
 def test_real_resampling_and_saved_roundtrip(tmp_path):
     c=load_config()

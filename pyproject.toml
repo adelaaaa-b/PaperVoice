@@ -3,16 +3,12 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "n015-speaker-anon"
+name = "papervoice"
 version = "0.1.0"
 requires-python = ">=3.10,<3.11"
 
-[tool.setuptools.packages.find]
-where = ["src"]
-
-[tool.setuptools.package-data]
-speaker_anon = ["web/*", "web/assets/*", "web/audio/*", "web/casebook/*", "web/casebook/audio/*"]
+[tool.setuptools]
+packages = ["core", "backend", "experiments", "experiments.main", "experiments.bonus", "experiments.bonus.validation", "experiments.bonus.ablation", "experiments.bonus.resynthesis"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-

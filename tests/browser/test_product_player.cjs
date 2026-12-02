@@ -15,7 +15,7 @@ class Audio extends Element{
  pause(){this.paused=true;this.emit('pause');}
 }
 const context=vm.createContext({document:{createElement:t=>new Element(t)},Audio,ResizeObserver:class{observe(){}},devicePixelRatio:1,console,queueMicrotask});
-vm.runInContext(fs.readFileSync('src/speaker_anon/web/player.js','utf8').replaceAll('export ',''),context);
+vm.runInContext(fs.readFileSync('web/player.js','utf8').replaceAll('export ',''),context);
 const run=s=>vm.runInContext(s,context),tick=()=>new Promise(setImmediate);context.root=new Element();run('var p=new Player(root);var sources={original:{url:"original",peaks:[[0,.2]]},anonymous:{url:"anonymous",peaks:[[0,.4]]}};p.setSources(sources,"anonymous");');
 const checks=[];function check(name,f){f();checks.push(name);}
 (async()=>{
@@ -38,6 +38,6 @@ const checks=[];function check(name,f){f();checks.push(name);}
  check('Retry reloads audio without playing automatically',()=>{assert.equal(run('p.feedback.hidden'),true);assert.equal(run('p.audio.paused'),true);});
  run('p.audio.currentTime=6;p.audio.ended=true');await run('p.button.onclick()');
  check('Replay after ended starts from zero',()=>assert.equal(run('p.audio.currentTime'),0));
- fs.mkdirSync('reports/delivery-check',{recursive:true});
- fs.writeFileSync('reports/delivery-check/player-state.json',JSON.stringify({evidence:'isolated DOM/media substitutes',passed:checks.length,checks},null,2)+'\n');console.log(checks.length+' checks passed');
+
+ console.log(checks.length+' checks passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});

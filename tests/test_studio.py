@@ -1,9 +1,9 @@
 from types import SimpleNamespace
 import numpy as np
 import pytest
-from speaker_anon.config import load_config
-from speaker_anon.pipeline import Engine
-from speaker_anon.studio import StudioEngine, WEB, presets
+from core.config import load_config
+from core.pipeline import Engine
+from backend.studio import StudioEngine, WEB, presets
 
 
 def test_target_override_cache_isolation_and_exception_restore(tmp_path):
@@ -45,14 +45,14 @@ def test_target_override_cache_isolation_and_exception_restore(tmp_path):
 
 
 def test_preview_provenance():
-    from speaker_anon.config import digest
+    from core.config import digest
     for v in presets():
         assert digest(WEB / "audio" / (v["id"]+".wav")) == v["audio_sha256"]
 
 
 def test_style_b_voiced_mask_cache_and_restore(tmp_path):
     import torch
-    from speaker_anon.voice_style import BRIGHT_B
+    from backend.voice_style import BRIGHT_B
     config = load_config()
     original = dict(config)
     path = tmp_path / "same.wav"

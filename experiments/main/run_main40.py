@@ -17,14 +17,14 @@ import numpy as np
 import soundfile as sf
 import yaml
 ROOT=Path(__file__).resolve().parents[2]
-sys.path.insert(0,str(ROOT/'src'))
-from speaker_anon.config import load_config,digest,write_json
-from speaker_anon.dataset import FIELDS,read_manifest,write_csv,validate_manifest
-from speaker_anon.pipeline import Engine
-from speaker_anon.audio import preprocess
-from speaker_anon import benchmark
-from speaker_anon.metrics import enroll,wer,corpus_wer,eer
-from speaker_anon.evidence import validate_coverage,TRIAL_FIELDS
+sys.path.insert(0,str(ROOT))
+from core.config import load_config,digest,write_json
+from core.dataset import FIELDS,read_manifest,write_csv,validate_manifest
+from core.pipeline import Engine
+from core.audio import preprocess
+from core import benchmark
+from core.metrics import enroll,wer,corpus_wer,eer
+from core.evidence import validate_coverage,TRIAL_FIELDS
 from run_f0_experiment import execute as run_f0,CONDITION,CONDITIONS,ALL_PROTOCOLS
 OUT=ROOT/'outputs/benchmarks/main40_20261029'
 OLD=ROOT/'outputs/benchmarks/test_mini'
@@ -91,7 +91,7 @@ def prepare():
           'hard_timeout_seconds':10800}
     write_json(OUT/'frozen_plan.json',plan)
     with zipfile.ZipFile(OUT/'source_snapshot.zip','w',compression=zipfile.ZIP_DEFLATED) as z:
-        for folder in ('src','scripts','tests','configs'):
+        for folder in ('core','experiments','tests','configs'):
             for p in sorted((ROOT/folder).rglob('*')):
                 if p.is_file() and p.suffix in ('.py','.json','.yaml','.txt') and '__pycache__' not in p.parts:z.write(p,p.relative_to(ROOT))
     write_json(OUT/'progress.json',{'stage':'prepared','speakers':40,'new_speakers':20})
@@ -104,7 +104,7 @@ def check_reuse(c):
     names=['anonymizer','audio','asr_client','asv','pipeline','metrics','f0_noise']
     with zipfile.ZipFile(OLD_F0/'source_snapshot.zip') as z:
         for name in names:
-            p='src/speaker_anon/'+name+'.py';assert z.read(p)==(ROOT/p).read_bytes(),p
+            p='core/'+name+'.py';assert z.read(p)==(ROOT/p).read_bytes(),p
     eng=Engine(c);previous=json.loads((OLD/'provenance.json').read_text())
     for key in ('source_commit','resources','asr_evaluator','packages','upstream_python_sha256','device'):
         assert eng.prov[key]==previous[key],f'provenance_changed:{key}'

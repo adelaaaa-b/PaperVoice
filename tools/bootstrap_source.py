@@ -1,6 +1,6 @@
 """Download the pinned upstream source without changing experiment resource locks."""
 import hashlib
-import json
+import shutil
 from pathlib import Path
 import tarfile
 import urllib.request
@@ -10,11 +10,60 @@ COMMIT = '22c298edfa3ef92accf347053cd00826702a2c0d'
 SHA256 = '3325d9b3a42a38f6be787fddf306c068e7f07fa38ab3f5d871c69b8e5082a5b8'
 
 
+def normalize_vendor(destination):
+    wrapper = destination / 'satools'
+    if (wrapper / 'satools').is_dir():
+        staging = destination / '_package'
+        wrapper.rename(staging)
+        (staging / 'satools').rename(wrapper)
+        shutil.rmtree(staging)
+    definitions = destination / 'architectures'
+    definitions.mkdir(exist_ok=True)
+    for relative in ['egs/vc/libritts/local/tuning/hifigan.py',
+                     'egs/asr/librispeech/local/chain/tuning/tdnnf_wav2vec2.py',
+                     'egs/asr/librispeech/local/chain/tuning/tdnnf_wav2vec2_vq.py']:
+        src = destination / relative
+        if src.exists():shutil.copy2(src, definitions / src.name)
+        elif not (definitions / src.name).exists():raise FileNotFoundError(relative)
+    for relative in ('satools/infer_helper.py', 'satools/hifigan/model.py'):
+        path = destination / relative
+        text = path.read_text().replace('os.path.dirname(os.path.dirname(satools.__path__[0]))', 'os.path.dirname(satools.__path__[0])')
+        text = text.replace('/../../egs/PLACE/PLACE/', '/../egs/PLACE/PLACE/')
+        text = text.replace('config_path = install_path + "/" + model_state["task_path"] + "/" + model_state["base_model_path"]', 'config_path = os.path.join(install_path, "architectures", os.path.basename(model_state["base_model_path"]))')
+        if relative.endswith('infer_helper.py'):
+            start=text.index('    if not os.path.exists(config_path):')
+            end=text.index('    spec = ',start)
+            text=text[:start]+'    if not os.path.exists(config_path):\n        raise FileNotFoundError("Missing bundled architecture: " + config_path)\n'+text[end:]
+        notice = '# PaperVoice adaptation: resolve bundled architectures and package paths.\n'
+        if not text.startswith(notice):
+            text = notice + text
+        path.write_text(text)
+    for p in list(destination.iterdir()):
+        if p.name in ('satools','architectures','LICENSE'):continue
+        if p.is_dir():shutil.rmtree(p)
+        else:p.unlink()
+    (destination/'pyproject.toml').write_text('''[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "satools"
+version = "1.0"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["satools*"]
+''')
+    for path in destination.rglob('*.md'):
+        if 'license' not in path.name.lower():path.unlink()
+
+
 def main():
-    destination = ROOT/'third_party/SA-toolkit'
+    destination = ROOT/'vendor'
     if destination.exists():
         raise SystemExit('Upstream directory exists; refusing to overwrite it.')
-    archive = ROOT/'third_party/sa-source.tar.gz'
+    archive = ROOT/'vendor-source.tar.gz'
     archive.parent.mkdir(parents=True, exist_ok=True)
     url = f'https://codeload.github.com/deep-privacy/SA-toolkit/tar.gz/{COMMIT}'
     if not archive.exists():
@@ -48,10 +97,8 @@ def main():
         destination.mkdir()
         for member in members:
             bundle.extract(member, destination)
-    (ROOT/'reports').mkdir(exist_ok=True)
-    (ROOT/'reports/source-provenance.json').write_text(json.dumps({
-        'source_url': url, 'commit': COMMIT, 'archive_sha256': SHA256,
-        'archive_bytes': archive.stat().st_size, 'full_repository': True}, indent=2)+'\n')
+    normalize_vendor(destination)
+    archive.unlink()
     print('Pinned upstream source extracted and verified')
 
 

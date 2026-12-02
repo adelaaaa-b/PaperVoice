@@ -1,371 +1,477 @@
-# PaperVoice：语音匿名化论文复现与实验系统
+# PaperVoice
 
-PaperVoice 复现 Champion 等人在 Interspeech 2022 发表的论文 [*Are disentangled representations all you need to build speaker anonymization systems?*](https://www.isca-archive.org/interspeech_2022/pierre22_interspeech.pdf)。项目围绕论文将语音内容、基频和说话人身份分开处理的思路，实现语音匿名化推理，并用固定语料和评价协议检验语音内容保留与身份保护效果。
+**语音匿名化系统的复现、评测与应用。**
 
-本项目完成三项工作：
+PaperVoice将录音转换为指定声音，在保留说话内容的同时减少身份线索。项目基于Interspeech2022论文[Are disentangled representations all you need to build speaker anonymization systems?](https://www.isca-archive.org/interspeech_2022/pierre22_interspeech.html)，完成匿名化推理、40人四组对照实验、网页开发和华为云部署，并进一步研究多段匿名语音的身份关联风险与改进方法。
 
-1. **论文方法复现**：实现无向量量化与 48 码字向量量化两种匿名化条件；在后者基础上加入 15 dB 基频扰动；统一音频预处理、推理、语音识别、声纹验证和统计流程。
-2. **前后端系统**：提供浏览器录音与文件上传、三种目标声音预听、转换进度、原音与结果对比、下载和近期记录管理。后端处理会话、任务、音频文件和推理。
-3. **主实验与加分实验**：完成 40 人四条件主实验；研究多条匿名语音聚合后的身份风险；在独立语料上验证文字重合成、音高模板和停顿压缩的组合方案，再用消融分析确认有效步骤。
+**模型权重：[百度网盘下载](https://pan.baidu.com/s/1BQFzr-3dLAXJgb_mTaGBfQ)，提取码`3t8k`。文件放置与校验步骤见[模型资源](#模型资源)。**
 
-## 1. 复现内容与系统结构
+[系统架构](#系统架构) · [项目目录](#项目目录) · [产品运行](#产品运行) · [模型资源](#模型资源) · [实验运行](#实验运行) · [实验结果](#实验结果) · [华为云部署](#华为云部署)
 
-论文方法从输入语音中提取内容表征与基频，结合指定的目标说话人条件合成匿名语音。PaperVoice 将这一流程封装为可供网页和实验脚本共用的推理核心。无量化、VQ48 和基频扰动条件使用同一套音频处理与评价模块，实验差别由固定配置和条件参数决定。
+## 系统架构
 
-```text
-浏览器录音 / WAV、FLAC 上传
-        ↓
-前端：音频检查、声音选择、任务状态、试听和下载
-        ↓  /api/v2
-后端：会话与工作区、任务队列、资源校验
-        ↓
-音频预处理 → 内容与基频提取 → 目标声音条件 → 匿名语音合成
-        ↓
-匿名 WAV 与任务记录
+系统由网页服务、共用推理和实验评测三部分组成。网页通过FastAPI提交转换任务，实验脚本按固定清单批量调用模型，两者共用`core/`中的音频处理和匿名化程序。
 
-实验路径：固定语料与协议 → 批量推理 → 语音识别 / 声纹评分
-          → WER、EER、配对区间与证据核验
+```mermaid
+flowchart TD
+    W["web/：录音、上传、选音色"] --> B["backend/：接口、队列、会话"]
+    B --> C["core/：共用匿名化推理"]
+    E["experiments/：批量实验"] --> C
+    M["models/、vendor/：权重和模型实现"] --> C
+    C --> A["outputs/：匿名音频"]
+    A --> P["网页：试听、对比、下载"]
+    A --> V["实验：ASR和ASV评价"]
+    V --> R["实验报告、统计表和案例"]
 ```
 
-| 部分 | 负责的工作 |
+**推理流程。** 输入统一为16kHz单声道。wav2vec2与TDNN-F提取内容特征，VQ48用48个码字约束内容表示；YAAPT提取F0音高，HiFi-GAN根据内容、处理后的F0和目标身份生成语音。各模块按时间对齐，生成后裁去输入补齐部分，保存完整WAV。
+
+**产品流程。** 网页默认使用VQ48，提供三种目标音色。后端在启动时加载模型，由单个CPU worker依次处理任务，并返回排队、运行、完成或失败状态。源录音和生成结果按会话保存在产品工作区。
+
+**实验流程。** 脚本固定输入、模型、目标身份和随机种子，生成各组音频后，分别用ASR计算词错误率WER、用ASV计算身份验证等错误率EER。音频、转写和声纹分数保留为运行产物，统计程序据此计算差值、置信区间并复核结果。
+
+## 项目目录
+
+下表中的文件名相对于所在目录。
+
+### 基础代码
+
+| 目录或文件 | 职责 |
 | --- | --- |
-| 网页前端 | 录音或上传、选择目标声音、查看转换进度、对比播放、下载和管理近期记录；录音在浏览器内编码为 WAV。 |
-| 后端接口 | 通过 `/api/v2` 提供预设、工作区、任务和结果访问；管理会话隔离、任务状态、持久化及到期清理。 |
-| 推理核心 | 检查音频和权重，提取内容及基频，使用目标说话人条件生成并保存匿名语音。 |
-| 实验评价 | 固定样本、生成试验对、计算 WER 与 EER、执行配对统计，并核验逐条结果。语音识别评价由独立本地进程完成。 |
+| `web/` | 前端页面、录音、音色选择、播放器和静态资源，由后端直接提供页面。 |
+| `backend/` | FastAPI接口、转换任务队列、会话与文件管理；服务入口为`backend.api:app`。 |
+| `core/` | 共用推理、音频处理和评价函数。`cli.py`组织数据准备与评价命令；`dataset.py`准备样本清单；`benchmark.py`执行基线转换、转写和声纹评价。 |
+| `configs/` | 参数与资源配置。`requirements-core.lock.txt`固定产品环境依赖；`resources.lock.json`记录资源地址、版本和校验值。 |
+| `data/` | 语料与样本清单。`manifests/vctk_candidates.json`固定VCTK候选录音；`VCTK/original/`保存原始录音，`VCTK/composite/`保存拼接后的实验输入。 |
+| `models/` | 模型权重。`vq48/`用于产品和实验，`no_vq/`用于对照，`asv/final.jit`用于声纹验证。 |
+| `vendor/` | 推理依赖代码与模型结构。`satools/`是推理Python库，`architectures/`保存项目使用的模型结构定义。 |
+| `deploy/` | `papervoice.service`配置systemd后台服务；`nginx.conf`配置HTTPS访问和后端转发。 |
+| `tests/` | 后端、统计与前端测试。`browser/test_product_state.cjs`测试前端状态；`browser/test_product_player.cjs`测试播放器逻辑。 |
+| `tools/` | 安装与资源准备脚本。`bootstrap_source.py`补齐推理依赖代码；`setup.sh product`安装产品环境，`setup.sh`安装完整实验环境；`prepare_resources.py`准备资源，`reproduce.py`串联实验，`verify_product.py`验证产品接口。 |
+| `manage.py` | 统一命令入口，组织资源准备、网页服务、ASR评价服务、实验执行和测试。 |
 
-网页默认使用 VQ48，三种可选声音是交互预设；主实验使用固定目标说话人 `6081`。网页交互和批量实验共用核心实现，实验结果按各自的协议解释。
+### 实验代码
 
-## 2. 安装与启动
+`experiments/`按`main/`与`bonus/`组织实验。`asr_worker.py`提供SpeechBrain评价服务，`catalog.json`记录实验阶段与执行命令。
 
-运行环境为 Python 3.10。请在项目根目录执行命令。首次安装需要联网取得固定版本的推理代码及实验语料；权重下载包约 5.5 GB，全量实验还需要为语料和中间结果预留空间。权重校验分别给出 macOS、Linux 和 Windows 命令；后续安装与实验命令按 macOS/Linux shell 书写。当前推理与实验代码使用 POSIX 文件锁、信号及虚拟环境路径，原生 Windows 仅适用下面的权重校验步骤。模型、语料、生成音频和实验逐条证据分别保存在 `models/`、`data/`、`outputs/` 等本地目录。
+**主实验`main/`**
 
-### 2.1 权重
+- `run_f0_experiment.py`生成并评价首批20人的三种子F0结果；`run_main40.py`准备新增20人并合并40人结果。
+- `analyze_main40.py`汇总指标、方法差值和逐句变化，并复核保存的结果；`statistics.py`计算配对重采样区间。
+- `analyze_f0_experiment.py`分析前期F0实验的种子波动和逐句变化；`monitor_main40.py`读取记录并显示运行进度。
 
-项目所需权重与配套配置文件：[百度网盘下载](https://pan.baidu.com/s/1BQFzr-3dLAXJgb_mTaGBfQ)，提取码 `3t8k`。
+**风险分析与方法开发`bonus/`**
 
-下载包包含网页、主实验和加分实验使用的 22 个权重及配置文件，以及 `SHA256SUMS.txt`。在下载包根目录校验；全部条目显示 `OK` 后暂存下载包。先执行下一节的 `tools/bootstrap_source.py`，再将下载包中的 `models/` 和 `third_party/` 按原目录层级复制到 PaperVoice 项目根目录。下载包不包含 LibriSpeech 与 VCTK 语料。
+- `risk.py`读取主实验声纹，计算多条聚合的EER、Top1命中率及等时长对照；`causes.py`分析注册条件和章节关系。
+- `pitch.py`开发音高模板并与原VQ48比较；`pauses.py`复用开发音频，测试停顿压缩和语速调整。
+- `statistics.py`实现聚合评分与配对重采样；`enrollment_statistics.py`处理注册端和测试端共享身份时的抽样权重。
+- `verify_risk.py`从保存的分数重算风险指标，核对汇总表和重采样结果。
+
+**独立验证与消融**
+
+`bonus/validation/`在VCTK固定样本上比较原VQ48与完整方案；`bonus/ablation/`复用同批清单和结果，增加文字重合成＋VQ48条件。两个目录采用相同的阶段文件分工。
+
+| 文件 | 职责 |
+| --- | --- |
+| `prepare.py` | 准备或读取固定样本清单，设置比较条件。 |
+| `generate.py` | 生成相应方案的音频与声纹。 |
+| `transcribe.py` | 调用SpeechBrain，取得生成语音的评价转写。 |
+| `evaluate.py` | 计算WER、单条与聚合EER、方法差值和区间。 |
+| `check.py` | 核对样本分组、文件数量、转写和方法记录。 |
+| `verify.py` | 从保存的试验分数重算指标；消融还检查案例音频链接。 |
+
+`validation/accumulation_followup.py`分析单条到五条聚合的变化；`validation/download.py`按固定名单补充下载录音，数据读取依赖列于`validation/requirements-data.txt`。`ablation/cases.py`生成原音与三种方案的音频、文本对照页面。
+
+**文字重合成`bonus/resynthesis/`**
+
+- `synth.py`加载Whisper和Piper，完成转写与固定声音朗读；`batch_reader.py`复用已加载模型处理批量任务。
+- `convert.py`串联单文件重合成与VQ48转换；`fetch.py`下载并校验重合成模型。
+- `reader-sha256.json`记录模型校验值；`requirements-reader.txt`固定独立环境依赖。
+
+### 结果文件
+
+| 目录 | 保存内容 |
+| --- | --- |
+| `outputs/studio_v04/` | 产品工作区，保存用户上传的录音和各次转换结果。 |
+| `outputs/benchmarks/` | 按实验保存输入清单、生成音频、转写、声纹、分数和统计记录。 |
+| `experiments/results/main/` | 主实验报告、指标、配对差值、实验配置与样本清单，文件直接放在该目录。 |
+| `experiments/results/bonus/` | 加分实验报告及风险、原因、方法开发、独立验证和消融的统计结果，文件直接放在该目录。 |
+| `experiments/cases/main/` | `主实验案例分析.docx`解释典型录音；`index.html`提供音频和文本对照，`audio/`、`figures/`保存音频与图表；本地服务启动后访问[主实验案例](http://127.0.0.1:8000/cases/main/index.html)。 |
+| `experiments/cases/bonus/` | `加分实验案例分析.docx`解释改进案例；`index.html`及配套音频、图表展示各方法的输出；本地服务启动后访问[加分实验案例](http://127.0.0.1:8000/cases/bonus/index.html)。 |
+| `experiments/cases/bonus/generated/` | 消融案例阶段生成的`cases.html`和逐条数据`cases.json`，生成后在本地浏览器打开`cases.html`。 |
+
+**主实验结果文件：`experiments/results/main/`**
+
+| 文件 | 内容 |
+| --- | --- |
+| [主实验结果.docx](experiments/results/main/主实验结果.docx) | 主实验完整结果分析 |
+| `main40_estimates.csv` | 各条件的WER、EER及95%置信区间 |
+| `main40_paired_differences.csv` | 条件间的配对差值及95%置信区间 |
+| `main40_experiment.json`、`f0_experiment.json` | 40人主实验与F0扰动实验的固定设置 |
+| `phase1.yaml`、`test_main40.csv` | 运行参数快照与400条语音的注册、测试清单 |
+
+**加分实验结果文件：`experiments/results/bonus/`**
+
+| 文件 | 内容 |
+| --- | --- |
+| [加分实验结果.docx](experiments/results/bonus/加分实验结果.docx) | 加分实验完整结果分析 |
+| `risk_metrics.csv`、`risk_differences.csv` | 1、3、5条录音聚合的EER、Top1及配对差值 |
+| `duration_metrics.csv`、`duration_differences.csv` | 固定总时长后的完整对照，包含OA、AA及共同方向校正条件 |
+| `chapter_metrics.csv`、`chapter_differences.csv` | 注册与测试章节分离或允许重叠的分组结果 |
+| `speaker_similarity.csv` | 同人与异人的声纹相似度、差距及注册声纹均值范数 |
+| `development_results.json` | 音高模板的预试验与24人结果、停顿与语速结果，以及方案间配对差值 |
+| `validation_results.json` | VCTK独立验证的指标、区间和判定；`accumulation_analysis`保存单条到五条聚合的补充分析 |
+| `ablation_results.json` | 原VQ48、文字重合成＋VQ48、完整组合方案的三条件消融结果 |
+
+上述文件整理自已完成的实验记录。等时长结果采用覆盖原表的扩展表；开发实验按`pitch_pilot`、`pitch_holdout`、`pause_and_tempo`、`method_differences`合并，保留各项原始数值。风险、时长、章节CSV中的错误率、命中率及差值使用比例单位，乘100后分别为百分比和百分点；主实验CSV通过`unit`列注明单位。开发、独立验证与消融JSON中的错误率使用百分数，差值使用百分点；开发结果中的三元素差值数组依次为估计值、区间下界、区间上界。
+
+重跑产生的音频、转写、声纹与统计记录写入`outputs/benchmarks/`，主实验另生成`experiments/results/main/generated_report.txt`。
+
+## 产品运行
+
+### 运行环境
+
+项目使用Python3.10、PyTorch2.1.2，默认在CPU上推理，正式实验使用英语语音。网页演示建议4核CPU、8GiB内存；完整实验建议16GiB及以上内存，并在模型、语料之外预留至少12GiB结果空间。
+
+以下示例假设项目位于`~/PaperVoice`；实际目录不同，请替换`cd`路径。后续命令均在含有`manage.py`的项目根目录执行：
 
 ```bash
-# macOS
-shasum -a 256 -c SHA256SUMS.txt
-
-# Linux
-sha256sum -c SHA256SUMS.txt
+cd "$HOME/PaperVoice"
 ```
 
-Windows PowerShell：
+#### Linux（Ubuntu22.04，x86_64）
+
+```bash
+sudo apt update
+sudo apt install -y python3.10 python3.10-venv python3.10-dev build-essential ffmpeg libsndfile1 curl
+```
+
+#### macOS
+
+使用[Homebrew](https://brew.sh/)安装依赖：
+
+```bash
+brew install python@3.10 ffmpeg libsndfile
+export PATH="$(brew --prefix python@3.10)/bin:$PATH"
+```
+
+#### Windows
+
+使用WSL2的Ubuntu22.04运行后端与实验，网页通过Windows浏览器访问。首次安装WSL2，在管理员PowerShell执行：
 
 ```powershell
-Get-Content .\SHA256SUMS.txt | ForEach-Object {
-    if ($_ -match '^([0-9a-fA-F]{64})\s+(.+)$') {
-        $expected = $Matches[1]
-        $file = $Matches[2].TrimStart('*')
-        $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash
-        if ($actual -ine $expected) {
-            throw "SHA-256 mismatch: $file"
-        }
-        Write-Output "OK $file"
-    } else {
-        throw "Invalid checksum line: $_"
-    }
-}
+wsl --install -d Ubuntu-22.04
 ```
 
-项目内的 `configs/resources.lock.json` 与 `experiments/text_resynthesis/reader-sha256.json` 固定了运行资源的校验值。
+按提示完成安装后，打开Ubuntu终端并将项目放入其用户目录；Python安装与运行命令均在Ubuntu终端执行。
 
-### 2.2 启动网页
+### 环境安装
 
-先创建核心环境并准备固定版本的本地推理代码，再安装项目。安装命令使用 `find` 定位 `tools/bootstrap_source.py` 放入 `third_party/` 的 Python 包。
+产品和实验先安装共用的`.venv-core`。安装脚本根据操作系统选择PyTorch包、准备推理代码并安装项目：
 
 ```bash
-python3.10 -m venv .venv-core
-.venv-core/bin/python -m pip install -r configs/requirements-core.lock.txt
-.venv-core/bin/python tools/bootstrap_source.py
+bash tools/setup.sh product
 ```
 
-此时复制下载包中的 `models/` 和 `third_party/`。随后继续安装并校验：
+### 模型资源
+
+从[百度网盘下载权重包](https://pan.baidu.com/s/1BQFzr-3dLAXJgb_mTaGBfQ)，提取码`3t8k`。解压后，在项目根目录打开终端，把第一行改成解压目录的实际路径，再执行：
 
 ```bash
-PKWRAP_CPP_EXT=no .venv-core/bin/python -m pip install --no-build-isolation -e "$(find third_party -type d -name satools -print -quit)" -e .
+WEIGHTS_DIR="/解压目录的实际路径"
+mkdir -p models/no_vq models/vq48 models/asv
+cp -R "$WEIGHTS_DIR/models/." models/
+cp "$WEIGHTS_DIR/third_party/SA-toolkit/egs/asr/librispeech/exp/chain/bn_tdnnf_wav2vec2_100h_aug/conf.pt" models/no_vq/conf.pt
+cp "$WEIGHTS_DIR/third_party/SA-toolkit/egs/asr/librispeech/exp/chain/bn_tdnnf_wav2vec2_vq_48/conf.pt" models/vq48/conf.pt
+cp "$WEIGHTS_DIR/models/asv/resnet_v1/final.jit" models/asv/final.jit
+```
+
+网盘文件放好后，运行命令确认模型齐全。只使用网页，运行第一条；重跑完整实验，运行第二、三条：
+
+```bash
 .venv-core/bin/python manage.py resources --scope product --verify-only
+.venv-core/bin/python manage.py resources --scope evaluation --verify-only
+.venv-core/bin/python experiments/bonus/resynthesis/fetch.py
+```
+
+前两条会核对文件大小和校验值，显示`verified`表示通过；缺文件时会指出路径。第三条用于准备加分实验的语音转写与重合成模型：已有文件会复用，缺失文件会自动下载。
+
+如果无法使用网盘，可以改用命令下载。只使用网页，运行第一条；重跑完整实验，运行第二、三条：
+
+```bash
+.venv-core/bin/python manage.py resources --scope product
+.venv-core/bin/python manage.py resources --scope evaluation
+.venv-core/bin/python experiments/bonus/resynthesis/fetch.py
+```
+
+LibriSpeech和VCTK语料在“实验运行”一节准备。
+
+### 服务启动
+
+```bash
 .venv-core/bin/python manage.py serve
 ```
 
-浏览器打开 `http://127.0.0.1:8000`。`/healthz` 返回服务进程状态；`/readyz` 在匿名化模型加载后返回就绪状态。网页接收 3～20 秒、最大 10 MiB 的 WAV 或 FLAC；麦克风录音需要 `localhost` 或 HTTPS。输出为 WAV。
+打开[http://127.0.0.1:8000](http://127.0.0.1:8000)，等待模型加载后即可使用。前端页面与接口由同一服务提供。
 
-使用流程：录音或上传 → 选择并预听目标声音 → 提交转换 → 对比原音与匿名结果 → 下载结果。近期记录可以重新打开或删除；后端按会话管理工作区，默认保留 1 小时。
+1. 录音或上传WAV、FLAC，时长3～20秒，文件不超过10MiB。
+2. 试听并选择预设声音；试听按钮播放样音，选择按钮确定转换目标。
+3. 提交转换，完成后对比原音与匿名音、下载WAV；同一输入可生成多个结果（Take）。
 
-服务就绪后，可使用内置样音检查真实上传、三种声音转换、下载、会话隔离与删除流程：
+浏览器录音需允许麦克风权限，并通过本机回环地址或HTTPS访问。服务在当前终端持续运行，按`Ctrl+C`停止。
+
+上传文件及结果自上传起保留1小时，刷新、下载和新增Take沿用原有效期。用户可主动删除，过期或删除后链接失效。浏览器Cookie用于恢复有效会话。语音中的姓名等直接身份信息仍随说话内容保留。
+
+## 实验运行
+
+### 环境准备
+
+完成前面的共用环境安装后，准备评价模型、LibriSpeech语料、重合成模型和实验依赖：
 
 ```bash
-.venv-core/bin/python tools/verify_product_v04.py
+.venv-core/bin/python manage.py resources --scope evaluation
+.venv-core/bin/python manage.py resources --scope data
+.venv-core/bin/python experiments/bonus/resynthesis/fetch.py
+bash tools/setup.sh
 ```
 
-### 2.3 实验评价环境
+统一安装脚本配置三套环境：
 
-主实验的词错率评价使用独立的本地语音识别进程。需要运行评价时，在另一个终端启动：
+| 环境 | 职责 |
+| --- | --- |
+| `.venv-core` | 匿名化推理、实验执行和统计分析 |
+| `.venv-asr` | SpeechBrain识别最终输出，计算WER |
+| `.venv-resynthesis` | Whisper自动转写、Piper固定声音朗读 |
+
+Whisper转写用于改进方法中的语音生成，SpeechBrain转写用于评价生成结果。实验直接调用推理代码，无需先启动网页。
+
+在终端1启动评价ASR，实验期间保持运行：
 
 ```bash
-python3.10 -m venv .venv-asr
-.venv-asr/bin/python -m pip install -r configs/requirements-asr.lock.txt
-.venv-core/bin/python manage.py resources --scope evaluation --verify-only
 .venv-asr/bin/python manage.py asr
 ```
 
-该进程默认监听 `127.0.0.1:8001`，与 `configs/phase1.yaml` 的 `asr_url` 对应。独立语料上的文字重合成步骤另需运行环境：
+终端2同样进入项目根目录，确认评价服务返回`"ready":true`后执行下文实验：
 
 ```bash
-python3.10 -m venv .venv-resynthesis
-.venv-resynthesis/bin/python -m pip install -r experiments/text_resynthesis/requirements-reader.txt
+curl http://127.0.0.1:8001/readyz
 ```
 
-相应权重已包含在上述百度网盘下载包中。
+### 主实验
 
-### 2.4 语料准备
+使用LibriSpeech `test-clean`中的40位说话人，男女各20人，每人3条注册、7条测试，共400条录音，其中280条用于测试。四组使用相同输入和固定评价器，三组匿名化条件统一使用目标身份`6081`。
 
-主实验需要 LibriSpeech 的数据归档。下面的命令按固定校验清单取得并核验 `dev-clean`、`test-clean`；后续 `prepare-data` 会将归档解压到 `data/LibriSpeech/`。独立加分实验的 VCTK 样本由第 4 节的 `prepare.py` 和 `parquet_fetch.py` 按固定清单取得。
-
-```bash
-.venv-core/bin/python manage.py resources --scope data
-```
-
-## 3. 主实验：40 人四条件比较
-
-主实验选取 LibriSpeech `test-clean` 中 40 位说话人的 400 条语音，男女各 20 人。每人 3 条注册、7 条测试，共 120 条注册语音和 280 条测试语音。目标说话人固定为 `6081`。
-
-| 条件 | 设置 |
+| 条件 | 处理设置 |
 | --- | --- |
-| 原音 | 不做匿名化，作为语音识别和原始声纹验证参照。 |
-| 无 VQ | 使用不含向量量化的匿名化条件。 |
-| VQ48 | 对内容表征应用 48 码字向量量化。 |
-| VQ48 + F0 | 在 VQ48 上加入 15 dB 基频扰动；固定种子为 `2026`、`2027`、`2028`。 |
+| 原音 | 保留原录音，作为识别与验证参照 |
+| 无VQ | 使用发布的连续内容表示模型及配套生成器 |
+| VQ48 | 使用发布的VQ48模型及配套生成器 |
+| VQ48＋F0扰动 | 沿用逐句F0归一化，在有声帧加入目标信噪比15dB的高斯噪声，无声帧保持0 |
 
-WER 是词错率，越低表示内容保留越好。EER 是等错误率，在本实验的固定声纹验证协议下越高表示身份越难区分。`OO` 表示原音注册、原音测试；`OA` 表示原音注册、匿名测试；`AA` 表示匿名注册、匿名测试。EER 是试验对上的错误率，并非被识别说话人的比例。
+F0扰动采用2026、2027、2028三个种子，分别处理同一批录音并评价，再计算指标均值。无VQ与VQ48的比较对应两套配套模型的整体表现。
 
-| 条件 | WER ↓ | OA EER ↑ | AA EER ↑ |
+```bash
+.venv-core/bin/python manage.py reproduce main --run
+```
+
+该入口依次完成首批20人基线、F0实验、新增20人转换及完整40人统计。各组共用固定的注册与测试清单。音频、转写和分数写入`outputs/benchmarks/`对应目录；40人总体指标及配对差值保存在`outputs/benchmarks/main40_20261029/statistics.json`，文字报告写入`experiments/results/main/generated_report.txt`。`experiments/results/main/`中的两份CSV是随项目提供的既有汇总表。
+
+### 加分实验
+
+加分实验从多段匿名录音的身份关联风险出发，依次分析影响因素、筛选改进，并在新说话人上验证。
+
+| 阶段 | 实验内容 |
+| --- | --- |
+| 风险验证 | 固定原40人的3条注册语音，聚合1、3、5条匿名测试语音，比较OA和AA结果 |
+| 原因分析 | 控制注册条件、语音时长、片段来源和聚合方式，分析身份匹配变化 |
+| 方法开发 | 比较音高模板、停顿压缩、语速调整及文字重合成，结合WER筛选方案 |
+| 独立验证 | 在VCTK的32位新说话人上比较原VQ48与完整组合 |
+| 同批消融 | 增加文字重合成＋VQ48，分析音高和停顿处理合用时的附加效果 |
+
+完整组合为：**原音→Whisper转写→Piper固定声音朗读→带固定音高轮廓的VQ48→停顿压缩**。生成使用实际自动转写，参考文本用于WER评价。
+
+主实验完成后，按批处理依赖依次运行：
+
+```bash
+.venv-core/bin/python manage.py reproduce development --run
+.venv-core/bin/python manage.py reproduce bonus --run
+```
+
+`development`执行音高、停顿和语速开发；`bonus`执行风险分析、原因对照、VCTK验证与消融。前期候选筛选及其他研究记录保存在加分实验报告中。
+
+VCTK准备阶段根据`data/manifests/vctk_candidates.json`读取本地录音并补齐缺失样本，下载文件存入`data/VCTK/original/`，拼接文件存入`data/VCTK/composite/`。512个原片段按固定规则两两连接，中间插入200ms静音，组成256条输入；每人3条注册、5条测试，注册与测试不共享原片段。数据读取依赖列在`experiments/bonus/validation/requirements-data.txt`。
+
+```text
+data/VCTK/
+├── original/     # 512条原始录音
+└── composite/    # 256条拼接输入
+```
+
+运行产物写入`outputs/benchmarks/`对应实验目录。消融的`cases`阶段生成`experiments/cases/bonus/generated/cases.html`和`cases.json`。
+
+### 分阶段执行
+
+首次复现按前面的完整流程运行。需要单独运行某一步时，使用`manage.py experiment 实验入口 阶段名`，并先完成该步骤之前的阶段。
+
+例如，独立验证的音频生成完成后，执行语音识别评价：
+
+```bash
+.venv-core/bin/python manage.py experiment validation transcribe
+```
+
+| 实验入口 | 阶段顺序 | 开始前需要 |
+| --- | --- | --- |
+| 主实验 `main40` | `prepare → run → analyze → verify` | 首批20人基线和三种子F0结果 |
+| 聚合风险 `risk` | `freeze → main → duration → diagnostics → validate → verify` | 完整主实验结果 |
+| 独立验证 `validation` | `prepare → generate → transcribe → evaluate → check → verify → followup` | 实验环境和文字重合成模型；VCTK由`prepare`准备 |
+| 消融实验 `ablation` | `prepare → generate → transcribe → evaluate → check → cases → verify` | 独立验证的样本清单与结果 |
+
+## 实验结果
+
+### 评价协议
+
+WER统计识别文本中的错词、漏词和多余词，占全部参考词数的比例，数值越低，识别错误越少。EER衡量声纹验证中两类错误相等时的错误率；在当前固定验证器下，接近50%表示同人与异人更难区分。
+
+| 协议 | 注册端 | 测试端 |
+| --- | --- | --- |
+| OO | 原音 | 原音 |
+| OA | 原音 | 匿名音 |
+| AA | 对应方法的匿名音 | 对应方法的匿名音 |
+
+注册语音先聚合为说话人模板，再与测试语音匹配。候选限定为同性别，男女EER分别计算后取平均；置信区间按说话人成组配对重采样，保留同一人多条录音之间的联系。
+
+### 主实验结果
+
+| 条件 | WER↓ | OA EER | AA EER |
 | --- | ---: | ---: | ---: |
 | 原音 | 1.88% | — | — |
-| 无 VQ | 2.37% | 37.89% | 37.56% |
+| 无VQ | 2.37% | 37.89% | 37.56% |
 | VQ48 | 4.17% | 48.21% | 48.53% |
-| VQ48 + F0（三种子均值） | 4.24% | 49.15% | 48.67% |
+| VQ48＋F0扰动，三种子均值 | 4.24% | 49.15% | 48.67% |
 
-原音的 `OO EER` 为 **0.81%**。VQ48 相比无 VQ 提高了本协议下的 OA、AA EER，同时 WER 由 2.37% 增至 4.17%，体现了身份保护与内容保留之间的取舍。两种条件使用各自配套的模型，因此该对比反映完整条件的差异。
+原音OO EER为0.81%。VQ48相较无VQ使AA EER提高10.98个百分点、WER增加1.80个百分点：身份匹配更困难，同时付出一定的内容识别代价。F0扰动的AA增量为0.13个百分点，95%配对区间为[−1.58,1.27]，整体变化较小。
 
-基频扰动相对 VQ48 的 OA EER 三种子均值差为 **+0.93 个百分点**，95% 配对区间为 **[-0.31, 2.54]**；AA EER 差为 **+0.13 个百分点**，区间为 **[-1.58, 1.27]**。两个区间均跨零，当前设置下没有观察到稳定增益。基频扰动在已归一化的有声帧上按 15 dB 信噪比加噪，无声帧保持零；各种子先独立评分，再取算术均值。统计采用说话人配对重采样，固定注册集合。
+差值由未舍入指标计算，可能与表内显示值直接相减相差0.01个百分点。完整统计见[指标表](experiments/results/main/main40_estimates.csv)和[配对差值表](experiments/results/main/main40_paired_differences.csv)。
 
-主实验的完整汇总见 `results/main40_estimates.csv` 和 `results/main40_paired_differences.csv`。运行入口：
+### 多段关联风险
 
-项目随附 [主实验案例页](src/speaker_anon/web/casebook/index.html)：从固定实验中选取四条语音，展示原音、无 VQ、VQ48 和基频扰动条件的音频、逐条词错率、识别文本及音高曲线。启动网页后也可从导航进入 `/static/casebook/index.html`。案例用于解释单条语音的变化，总体结论以 40 人统计结果为准。
+以下为VQ48在40人样本上的结果。
 
-```bash
-.venv-core/bin/python manage.py experiment                 # 查看清单
-.venv-core/bin/python manage.py experiment main40 status   # 查看状态
-.venv-core/bin/python manage.py experiment main40 verify   # 核验本地实验记录
-.venv-core/bin/python manage.py experiment main40 prepare  # 准备 40 人协议
-.venv-core/bin/python manage.py experiment main40 run      # 批量推理
-```
+| 条件 | 1条测试语音 | 3条测试语音 | 5条测试语音 |
+| --- | ---: | ---: | ---: |
+| OA EER | 48.21% | 48.41% | 48.09% |
+| AA EER | 48.53% | 45.09% | 41.67% |
 
-`prepare` 与 `run` 使用 `data/LibriSpeech/` 中的语料，接续固定的 20 人基线记录 `outputs/benchmarks/test_mini/` 和 `outputs/benchmarks/f0_snr15_20261029/`。`verify` 读取 `outputs/benchmarks/main40_20261029/` 中保存的逐条结果和来源记录。仓库提供汇总表；运行过程在 `outputs/` 生成原始音频、试验分数与中间证据。
+本轮沿用原40人与固定分数方向。AA从单条到五条下降6.87个百分点，95%配对区间为[0.50,11.55]；OA基本保持在48%左右。攻击者拥有匹配的匿名参考时，合用多段录音能提高身份区分能力。
 
-首次构建完整主实验时，在启动语音识别评价进程后，按以下顺序建立 20 人基线、三种子基频条件，再运行上面的 `main40 prepare` 和 `main40 run`。语料应位于 `data/LibriSpeech/`。
+### 独立验证结果
 
-```bash
-.venv-core/bin/python -m speaker_anon.cli prepare-data --split test-clean --speakers-per-sex 10
-.venv-core/bin/python -m speaker_anon.cli evaluate --manifest data/manifests/test_mini.csv --run-dir outputs/benchmarks/test_mini
-.venv-core/bin/python experiments/main/run_f0_experiment.py
-.venv-core/bin/python manage.py experiment main40 prepare
-.venv-core/bin/python manage.py experiment main40 run
-.venv-core/bin/python manage.py experiment main40 verify
-```
+VCTK验证使用32位新说话人，男女各16人。**AA5表示聚合5条匿名测试语音，注册端仍使用3条匿名参考。**
 
-## 4. 加分实验：聚合风险与改进分析
+| 方法 | AA5声纹聚合EER | WER↓ |
+| --- | ---: | ---: |
+| 原VQ48 | 37.50% | 7.63% |
+| 文字重合成＋VQ48 | 43.75% | 5.47% |
+| 文字重合成＋VQ48＋固定音高轮廓＋停顿压缩 | 47.50% | 6.02% |
 
-### 4.1 多条匿名语音聚合
+本轮允许攻击者反转分数方向，男女分别取`min(EER,100%−EER)`后平均。完整组合的AA5提高10.00个百分点，95%差值区间为[−2.14,15.83]；WER下降1.61个百分点，区间为[−2.91,−0.31]。内容识别有所改善，隐私收益在不同抽样下仍有较大波动。另两项攻击采用逐条分数平均和共同声纹成分校正，EER分别提高1.46和2.29个百分点。
 
-主实验按单条测试语音评价。加分实验固定注册端，将同一说话人的 **1、3、5 条**匿名测试语音聚合后重新评分，考察多次发布语音时身份线索的变化。该实验沿用主实验 40 人样本及固定声纹验证器，并增加等时长控制与诊断分析。
+文字重合成＋VQ48取得了三种方案中的最低WER。再加入音高和停顿处理，AA5点估计提高3.75个百分点，区间为[−5.80,8.95]，WER回升至6.02%。消融表明，内容收益主要来自文字重合成，附加处理的收益还不稳定。重新朗读也改变了语速、停顿和表达方式。
 
-VQ48 的 OA EER 从单条的 **48.21%** 变为五条聚合的 **48.09%**，基本持平；AA EER 从 **48.53%** 降至 **41.67%**。在这组数据中，匿名注册端与多条匿名测试语音的匹配更容易暴露身份，而原音注册端没有出现同等幅度的变化。这个差异促使项目继续检验独立语料和方法改动。
+## 华为云部署
 
-```bash
-.venv-core/bin/python manage.py experiment multiutterance main
-.venv-core/bin/python manage.py experiment multiutterance duration
-.venv-core/bin/python manage.py experiment multiutterance verify
-```
+2026年11月22日的部署记录采用Ubuntu22.04 x86_64、4vCPU和8GiB内存，产品通过HTTPS访问。Nginx转发请求，systemd管理服务，模型在CPU上运行。该实例的单任务实测中，8.19秒录音转换约需14.7秒。
 
-### 4.2 独立语料上的组合方案
+### 服务安装
 
-针对多条匿名语音中可能保留的说话习惯和韵律线索，项目设计文字重合成、音高模板与停顿压缩的组合路径。先将输入语音转写并重新朗读，以削弱原始声学线索；随后执行 VQ48 转换，在转换时注入音高模板，并对输出语音压缩停顿。具体处理顺序由 `experiments/independent_combo/bench.py` 固定。
-
-在独立 VCTK 语料上，固定选取 **32 位说话人、256 条语音**，比较 VQ48 与组合方案。五条匿名语音聚合的 AA EER 点估计从 **37.50%** 提升至 **47.50%**，WER 从 **7.63%** 降至 **6.02%**。AA5 EER 配对差值的 95% 区间为 **[-2.14, 15.83] 个百分点**：点估计显示改善，区间尚不足以支持稳定提升的结论。
-
-### 4.3 消融：确认有效步骤
-
-最后在同一独立语料及评分协议上增加“仅文字重合成 + VQ48”条件，与 VQ48 基线和完整组合方案配对比较。结果显示，**文字重合成解释了大部分 WER 下降**；音高模板与停顿压缩没有提供稳定的额外收益。因此，文字重合成是这组改动中对内容质量改善证据最明确的步骤。
-
-独立语料实验依次固定候选样本、取得语音、确定最终清单、生成匿名语音、获取识别结果、评分并核验。语音识别评价进程和文字重合成环境应已启动或安装。
+将项目放入`/opt/papervoice`，进入该目录，按前文Ubuntu步骤安装系统依赖，并在服务器上重新创建`.venv-core`、安装项目和准备产品资源。
 
 ```bash
-.venv-core/bin/python -m pip install -r experiments/independent_combo/requirements-data.txt
-.venv-core/bin/python experiments/independent_combo/prepare.py --candidates-only
-.venv-core/bin/python experiments/independent_combo/parquet_fetch.py
-.venv-core/bin/python experiments/independent_combo/prepare.py
-.venv-core/bin/python experiments/independent_combo/bench.py
-.venv-core/bin/python experiments/independent_combo/asr.py
-.venv-core/bin/python experiments/independent_combo/score.py
-.venv-core/bin/python experiments/independent_combo/audit.py
-.venv-core/bin/python manage.py experiment independent-combo verify
+cd /opt/papervoice
 ```
 
-消融实验沿用上一步保存的样本清单、生成音频和配对抽样记录。先冻结消融协议与代码哈希，再依次生成音频、识别、评分、审计和固定案例：
+核对`deploy/papervoice.service`中的用户、工作目录和Python路径。默认路径下执行以下命令；已有`papervoice`用户时跳过第一条：
 
 ```bash
-.venv-core/bin/python manage.py experiment final-bonus-supplement prepare
-.venv-core/bin/python experiments/final_bonus_supplement/bench.py
-.venv-core/bin/python experiments/final_bonus_supplement/asr.py
-.venv-core/bin/python experiments/final_bonus_supplement/score.py
-.venv-core/bin/python experiments/final_bonus_supplement/audit.py
-.venv-core/bin/python experiments/final_bonus_supplement/cases.py
-.venv-core/bin/python manage.py experiment final-bonus-supplement verify
+sudo adduser --system --group --home /var/lib/papervoice papervoice
+sudo mkdir -p /opt/papervoice/outputs /var/cache/papervoice
+sudo chown -R papervoice:papervoice /opt/papervoice /var/cache/papervoice
+sudo cp deploy/papervoice.service /etc/systemd/system/papervoice.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now papervoice
 ```
 
-## 5. 文件与目录说明
+服务入口为`backend.api:app`，监听`127.0.0.1:8000`。安装服务前，结束同端口上手动启动的进程。
 
-以下按职责列出代码、配置与交付文件。`models/`、`third_party/`、`outputs/` 和语料目录是安装或运行时的本地资源，不随 Git 仓库提交。
+### HTTPS配置
 
-### 根目录、配置与结果
+在`deploy/nginx.conf`中设置两处`server_name`，填入`ssl_certificate`和`ssl_certificate_key`的实际路径。TLS证书需覆盖访问域名；使用IP访问时需覆盖对应IP。
 
-| 文件 | 作用 |
-| --- | --- |
-| `manage.py` | 网页、资源校验、语音识别进程、测试和实验阶段的统一入口。 |
-| `pyproject.toml` | Python 包声明、版本要求与测试配置。 |
-| `.gitignore` | 排除权重、语料、运行证据、环境和缓存。 |
-| `THIRD_PARTY_NOTICES.txt` | 随附素材、字体、样音与依赖的权利说明。 |
-| `configs/phase1.yaml` | 推理设备、目标说话人、音频格式、路径及服务参数。 |
-| `configs/resources.lock.json` | 推理与评价资源的路径、大小和 SHA-256 清单。 |
-| `configs/requirements-core.lock.txt` | 核心推理与网页环境依赖。 |
-| `configs/requirements-asr.lock.txt` | 独立语音识别评价环境依赖。 |
-| `configs/main40_experiment.json` | 40 人主实验的样本、条件和统计协议。 |
-| `configs/f0_experiment.json` | 基频扰动条件的计算与评价设置。 |
-| `configs/bonus_multiutterance_v1.json` | 多条语音聚合实验的样本、攻击条件和统计设置。 |
-| `data/manifests/test_main40.csv` | 主实验语音及注册、测试划分清单。 |
-| `results/main40_estimates.csv` | 主实验各条件指标与区间。 |
-| `results/main40_paired_differences.csv` | 主实验条件间配对差值与区间。 |
-| `experiments/catalog.json` | 统一入口可调用的实验及阶段。 |
+部署配置已关闭公网`/cases`路径，案例通过本地服务浏览。
 
-### 核心包 `src/speaker_anon/`
+安装站点并校验配置：
 
-| 文件 | 作用 |
-| --- | --- |
-| `__init__.py` | Python 包入口。 |
-| `api.py` | 网页路由、静态文件、服务启动和健康检查。 |
-| `product_api.py` | 上传、工作区、转换任务、结果文件和接口错误处理。 |
-| `workspaces.py` | 会话、任务队列、持久化、恢复及过期清理。 |
-| `studio.py` | 网页声音预设与目标声音切换。 |
-| `voice_style.py` | 网页预设声音的音高风格处理。 |
-| `anonymizer.py` | 模型加载、内容与基频提取、匿名语音生成。 |
-| `audio.py` | 音频检查、预处理、补齐和 WAV 保存。 |
-| `config.py` | 配置读取、文件哈希和结果写入。 |
-| `pipeline.py` | 单条语音推理、评价、缓存及来源记录。 |
-| `cli.py` | 数据准备、单条推理和批量评价的底层命令。 |
-| `dataset.py` | 语料清单构建与校验。 |
-| `benchmark.py` | 固定样本批量运行、试验对生成及汇总。 |
-| `asr_client.py` | 与本地语音识别评价进程通信。 |
-| `asv.py` | 声纹表征提取与相似度计算。 |
-| `metrics.py` | WER、EER 等基础指标。 |
-| `f0_noise.py` | 固定信噪比的基频扰动。 |
-| `main_statistics.py` | 主实验的配对统计与区间。 |
-| `bonus_statistics.py` | 多条语音聚合实验的评分统计。 |
-| `enrollment_statistics.py` | 独立语料注册端与测试端的配对重采样。 |
-| `uncertainty.py` | 重采样与不确定性计算。 |
-| `evidence.py` | 样本覆盖、结果结构和实验完整性核验。 |
-| `doctor.py` | 运行环境和资源检查。 |
-| `resources.py` | 固定资源的获取与校验逻辑。 |
+```bash
+sudo apt install -y nginx
+sudo mkdir -p /var/www/letsencrypt
+sudo cp deploy/nginx.conf /etc/nginx/sites-available/papervoice
+sudo ln -sfn /etc/nginx/sites-available/papervoice /etc/nginx/sites-enabled/papervoice
+# 停用Ubuntu默认站点，避免重复配置default_server
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t && sudo systemctl reload nginx
+```
 
-### 网页 `src/speaker_anon/web/`
+华为云安全组及系统防火墙放行TCP80、443，8000端口用于服务器内部转发。上线后通过HTTPS完成一次录音或上传、三音色转换、试听、下载和删除，检查实际操作及文件访问。
 
-| 文件或目录 | 作用 |
-| --- | --- |
-| `index.html` | 首页、转换页和方法介绍页的结构。 |
-| `product.css` | 页面布局、组件与响应式样式。 |
-| `product.js` | 页面状态、接口请求、任务和近期记录交互。 |
-| `recorder.js` | 麦克风录音与 WAV 文件编码。 |
-| `pcm-capture.js` | 浏览器录音的 PCM 采集处理器。 |
-| `player.js` | 原音与匿名音频的对比播放器。 |
-| `assets/` | 字体、图标、人物插图及许可文本。 |
-| `audio/presets.json` | 三种目标声音的界面预设。 |
-| `audio/*.wav`、`audio/*.txt` | 预听和示例音频及说明。 |
-| `casebook/index.html`、`casebook/manifest.json`、`casebook/audio/` | 固定案例的离线试听页面、清单和音频。 |
+## 运行检查
 
-### 主实验与加分实验 `experiments/`
+网页服务启动后，可执行三音色转换、会话隔离、下载和删除检查。跨平台输出按波形数值与样音比较：
 
-| 文件 | 作用 |
-| --- | --- |
-| `main/run_main40.py` | 固定 40 人样本并执行主实验。 |
-| `main/monitor_main40.py` | 读取主实验进度。 |
-| `main/analyze_main40.py` | 核验逐条结果并生成主实验统计。 |
-| `main/run_f0_experiment.py` | 执行三种子基频扰动。 |
-| `main/analyze_f0_experiment.py` | 汇总基频扰动结果。 |
-| `bonus/run_bonus_multiutterance.py` | 多条语音聚合与等时长控制。 |
-| `bonus/analyze_bonus_diagnostics.py` | 聚合风险的诊断分析。 |
-| `bonus/verify_bonus_independent.py` | 独立重算聚合分数与区间。 |
-| `independent_combo/prepare.py` | 固定独立语料样本。 |
-| `independent_combo/parquet_fetch.py` | 按固定样本提取语音。 |
-| `independent_combo/bench.py` | 生成 VQ48 与组合方案语音。 |
-| `independent_combo/asr.py` | 评价组合实验的识别结果。 |
-| `independent_combo/score.py` | 计算 WER、EER 与配对差值。 |
-| `independent_combo/audit.py` | 核对样本、音频、转录与处理记录。 |
-| `independent_combo/verify.py` | 从已保存分数重算指标。 |
-| `independent_combo/accumulation_followup.py` | 单条到五条语音的补充诊断。 |
-| `independent_combo/requirements-data.txt` | 独立语料获取步骤的依赖。 |
-| `final_bonus_supplement/bench.py` | 生成仅文字重合成的消融音频。 |
-| `final_bonus_supplement/prepare.py` | 冻结消融协议、来源哈希和固定案例。 |
-| `final_bonus_supplement/asr.py` | 评价消融音频的识别结果。 |
-| `final_bonus_supplement/score.py` | 在相同配对抽样下计算消融结果。 |
-| `final_bonus_supplement/audit.py` | 核对消融运行的来源和覆盖情况。 |
-| `final_bonus_supplement/verify.py` | 复核消融指标与固定案例。 |
-| `final_bonus_supplement/cases.py` | 生成固定案例的离线试听材料。 |
-| `text_resynthesis/convert.py` | 单条语音的文字重合成与匿名化入口。 |
-| `text_resynthesis/synth.py` | 本地识别、文字朗读与音频输出。 |
-| `text_resynthesis/batch_reader.py` | 批量实验的独立朗读进程。 |
-| `text_resynthesis/fetch.py` | 文字重合成资源的校验与准备。 |
-| `text_resynthesis/reader-sha256.json` | 文字重合成资源的 SHA-256 清单。 |
-| `text_resynthesis/requirements-reader.txt` | 文字重合成环境依赖。 |
-| `pitch_template/run.py` | 组合方案中的音高模板。 |
-| `temporal_mitigations/run.py` | 组合方案中的停顿压缩。 |
+```bash
+.venv-core/bin/python tools/verify_product.py --base-url http://127.0.0.1:8000 --allow-numeric-preview-parity
+```
 
-### 服务、工具与检查
-
-| 文件或目录 | 作用 |
-| --- | --- |
-| `services/asr_worker.py` | 独立的本地语音识别评价服务。 |
-| `deploy/huawei/nginx.conf` | 已部署实例的 HTTPS 反向代理与请求大小配置。 |
-| `deploy/huawei/papervoice.service` | 已部署实例的后台服务、运行目录与重启策略。 |
-| `tools/bootstrap_source.py` | 准备并校验固定版本的本地推理代码。 |
-| `tools/prepare_resources.py` | 根据资源清单检查权重完整性。 |
-| `tools/verify_product_v04.py` | 使用内置音频检查网页转换流程。 |
-| `tests/test_*.py` | 后端接口、音频、统计、工作区和证据核验测试。 |
-| `tests/browser/test_*.cjs`、`tests/browser/check_home_polish.cjs` | 浏览器录音、播放器和页面状态检查。 |
-| `tests/browser/package.json`、`package-lock.json` | 浏览器测试的依赖及锁定版本。 |
-
-运行核心测试：
+后端与统计测试：
 
 ```bash
 .venv-core/bin/python manage.py test
 ```
 
-## 6. 如何阅读项目结果
+前端状态与播放器测试需要Node.js：
 
-主实验回答论文方法在固定 40 人协议下的内容保留与身份保护表现；加分实验回答多次发布匿名语音后的聚合风险，以及改动步骤是否带来可重复的改善。比较结果时，应同时核对注册/测试条件、聚合条数、WER、EER 和配对区间。
+```bash
+node tests/browser/test_product_state.cjs
+node tests/browser/test_product_player.cjs
+```
 
-仓库保存代码、固定协议、主实验汇总表与网页示例。权重通过上述百度网盘链接提供；语料和运行时逐条证据保存在对应本地目录。运行相应实验阶段可生成匿名音频、逐条评分和统计记录。
+布局与录音流程测试使用GoogleChrome和Playwright。安装Chrome后，保持网页服务运行，在另一个终端执行：
 
-## 7. 华为云部署
+```bash
+npm --prefix tests/browser ci
+node tests/browser/test_layout.cjs
+node tests/browser/test_microphone.cjs
+```
 
-PaperVoice 已部署在 [公开 HTTPS 入口](https://120.46.95.105/)。`deploy/huawei/nginx.conf` 将 HTTPS 请求转发到本机的 FastAPI 服务；`deploy/huawei/papervoice.service` 固定服务账户、运行目录、单进程启动和重启策略。2026 年 11 月 26 日检查时，线上首页与 `/readyz` 均返回 200，模型处于就绪状态。线上部署与仓库代码应使用同一版本；当前案例页随仓库提供，尚未同步到该线上实例。
+录音测试使用项目样音模拟麦克风输入，检查录制、取消、20秒自动停止及权限错误处理。
 
-## 8. 安装与运行验证
+| 现象 | 处理 |
+| --- | --- |
+| 缺少`satools` | 执行`bash tools/setup.sh product`，补齐推理代码并安装本地包 |
+| 模型文件缺失 | 执行对应产品或实验部分的资源准备命令，补齐文件 |
+| 模型校验失败 | 将报错文件移出模型目录，再执行资源准备命令重新下载 |
+| 网页模型未就绪 | 请求`http://127.0.0.1:8000/readyz`，`"ready":true`表示模型已加载 |
+| 实验ASR未就绪 | 启动`.venv-asr/bin/python manage.py asr`，确认8001端口就绪 |
+| 麦克风不可用 | 允许浏览器权限，使用本机回环地址或HTTPS |
+| VCTK数据依赖缺失 | 执行`.venv-core/bin/python -m pip install -r experiments/bonus/validation/requirements-data.txt` |
+| 整组运行提示目录已存在 | 归档提示的目标目录后重跑；继续现有实验使用“分阶段执行”入口 |
 
-2026 年 11 月 25 日在 macOS、Python 3.10 的干净检出中，按本页命令重新安装了核心、语音识别和文字重合成环境。22 个网盘文件全部通过 SHA-256 校验；网页模型进入就绪状态，内置样音的三种声音转换及会话、下载、删除流程通过 45 项实际接口检查；单条推理完成语音识别和声纹评价，文字重合成生成了可读取的 WAV；36 项自动测试通过。20 人基线清单和 40 人准备阶段的清单哈希与已完成实验一致，独立语料的 512 条候选清单哈希也一致。
+云端运行日志：
 
-全量 40 人推理、256 条独立语料推理与最终消融没有在这次干净检出中重新执行。Linux 运行命令与 macOS 共用 POSIX 路径，但尚无独立机器的完整运行记录；原生 Windows 当前仅提供权重校验命令。
+```bash
+sudo journalctl -u papervoice -n 50 --no-pager
+```
+
+## 参考资料
+
+- [Are disentangled representations all you need to build speaker anonymization systems?](https://www.isca-archive.org/interspeech_2022/pierre22_interspeech.html)，Interspeech2022：内容表示约束和说话人匿名化方法。
+

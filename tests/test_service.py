@@ -1,7 +1,7 @@
 """Current pages and product service never re-enable retired HTTP routes."""
 from fastapi.testclient import TestClient
-import speaker_anon.api as api
-from speaker_anon.config import cache_key, load_config
+import backend.api as api
+from core.config import cache_key, load_config
 
 
 def test_current_pages_and_removed_routes(tmp_path, monkeypatch):
@@ -13,6 +13,10 @@ def test_current_pages_and_removed_routes(tmp_path, monkeypatch):
     with TestClient(api.app) as client:
         for path in ('/', '/studio', '/how-it-works'):
             assert client.get(path).status_code == 200
+        assert client.get('/static/product.js').status_code == 200
+        assert client.get('/cases/main/index.html').status_code == 200
+        assert client.get('/cases/bonus/index.html').status_code == 200
+        assert client.get('/cases/main/audio/2094-142345-0027_original.wav').status_code == 200
         assert client.get('/healthz').json() == {'alive': True}
         assert client.get('/readyz').status_code == 503
         boot = client.get('/api/v2/bootstrap').json()

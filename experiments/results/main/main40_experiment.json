@@ -1,0 +1,63 @@
+{
+  "frozen_before_run": true,
+  "date": "2026-10-29",
+  "question": "Four-condition fixed-evaluator course reproduction on 40 speakers",
+  "condition": "vq48_f0_snr15",
+  "baseline": "outputs/benchmarks/test_mini",
+  "manifest_sha256": "e7913151d5269268b472e64db791067a1273f12814c704556c4d0723c21f884d",
+  "target_speaker": "6081",
+  "snr_db": 15,
+  "noise_algorithm": "normalized_voiced_f0_expected_snr_v1",
+  "signal_power": "mean(square(normalized_F0[original_voiced_mask]))",
+  "noise_distribution": "independent N(0, signal_power / 10^(15/10)); no finite-sample renormalization",
+  "injection": "author f0_transformation hook after UttCMVN and before interpolation",
+  "mask": "raw YAAPT F0 != 0, fixed before normalization; unvoiced remains zero",
+  "negative_values": "allowed in normalized representation; no clipping",
+  "main_seed": null,
+  "sensitivity_seeds": [],
+  "selection_rule": "report all seeds, never choose best seed",
+  "same_protocol": "3 enrollment plus 7 tests per source speaker; same-sex cosine scoring; male/female macro EER",
+  "evaluation": "same fixed SpeechBrain ASR and ResNet ASV; no retraining",
+  "uncertainty": "2000 paired sex-stratified probe-speaker bootstrap replicates, seed 104729; same speaker weights for every condition and seed; percentile 95% CI; fixed enrollment and three realized noise seeds.",
+  "paper_difference": "Operationalized 15 dB on released normalized F0; paper states target-speaker mean/std matching and does not fully specify finite-sample noise implementation. This is not exact paper-table replication.",
+  "paper_url": "https://www.isca-archive.org/interspeech_2022/pierre22_interspeech.pdf",
+  "upstream_commit": "22c298edfa3ef92accf347053cd00826702a2c0d",
+  "upstream_awgn15": "NOT used: upstream parameter sets noise variance to 10^(15/10), not signal-relative SNR",
+  "baseline_policy": "reuse unchanged artifacts with recorded hashes; verify exact waveform no-op control; no overwrite",
+  "failure_policy": "record failures and stop, do not silently drop utterances",
+  "model_training": false,
+  "frozen_at_utc": "2026-10-29T13:51:06.495100+00:00",
+  "new20_manifest_sha256": "0cb55943918c04d96d8c8a33d38eba38e6c9d80971aafc6ed748c43d102a80d0",
+  "speakers": 40,
+  "sex_counts": {
+    "M": 20,
+    "F": 20
+  },
+  "utterances": 400,
+  "enrollment": 120,
+  "test": 280,
+  "sample_selection": "Preserve old 20 verbatim; all remaining 20 test-clean speakers; per-speaker Random(n015-main40-2026:<id>), 3-20 seconds, prefer disjoint chapters.",
+  "seeds": [
+    2026,
+    2027,
+    2028
+  ],
+  "primary_f0_summary": "Arithmetic mean of three independently computed seed metrics, not pooled trials.",
+  "primary_comparison": "three-seed mean F0 minus VQ48: WER, OA EER, AA EER",
+  "secondary_comparisons": [
+    "no_vq minus original",
+    "vq48 minus no_vq",
+    "each F0 seed minus vq48"
+  ],
+  "reporting": [
+    "all 40",
+    "M and F",
+    "old20 and newly added20 separately; all40 not independent confirmation"
+  ],
+  "reused_evidence": "All old20 conditions and three F0 seeds, conditional on hashes, provenance and replay controls; recompute ALL40 trials including old-new impostors.",
+  "historical_results_known": true,
+  "confirmatory_significance_claim": false,
+  "stop_rule": "Complete fixed 40; no optional expansion based on significance.",
+  "compute_scope": "New inference only for new20; no training, cloud, frontend or bonus experiments.",
+  "hard_timeout_seconds": 10800
+}

@@ -19,7 +19,7 @@
     },
     "no_vq_conf": {
       "url": "https://github.com/deep-privacy/SA-toolkit/releases/download/bn_tdnnf_wav2vec2_100h_aug_v1/conf.pt",
-      "path": "third_party/SA-toolkit/egs/asr/librispeech/exp/chain/bn_tdnnf_wav2vec2_100h_aug/conf.pt",
+      "path": "models/no_vq/conf.pt",
       "revision": "bn_tdnnf_wav2vec2_100h_aug_v1",
       "bytes": 617,
       "sha256": "2aecf08bc54aaa7ae9671d1fa7e243db581a9fa2cccc005142bbe715c53db8d9",
@@ -27,7 +27,7 @@
     },
     "vq48_conf": {
       "url": "https://github.com/deep-privacy/SA-toolkit/releases/download/bn_tdnnf_wav2vec2_vq_48_v1/conf.pt",
-      "path": "third_party/SA-toolkit/egs/asr/librispeech/exp/chain/bn_tdnnf_wav2vec2_vq_48/conf.pt",
+      "path": "models/vq48/conf.pt",
       "revision": "bn_tdnnf_wav2vec2_vq_48_v1",
       "bytes": 681,
       "sha256": "760e7f50eeb291cea4bbce1c0529c49738db823498f2a0b2ca56651812fd7d2d",
@@ -35,7 +35,7 @@
     },
     "asv": {
       "url": "https://github.com/deep-privacy/SA-toolkit/releases/download/resnet_v1/final.jit",
-      "path": "models/asv/resnet_v1/final.jit",
+      "path": "models/asv/final.jit",
       "revision": "resnet_v1",
       "bytes": 33589148,
       "sha256": "07c354bc1f601df7bf7771fca158c33da272461347d88c7c754968ae2e012ab4",

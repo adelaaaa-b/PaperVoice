@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
-from speaker_anon.bonus_statistics import unit, pooled, attack_scores, bootstrap_eer, top1_by_speaker
-from speaker_anon.uncertainty import weighted_eer
+from experiments.bonus.statistics import unit, pooled, attack_scores, bootstrap_eer, top1_by_speaker
+from core.uncertainty import weighted_eer
 
 
 def test_cluster_eer_matches_independent_scalar_with_ties_and_zeros():

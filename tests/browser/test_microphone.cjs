@@ -2,7 +2,7 @@
 const { chromium }=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert=require('node:assert/strict'),path=require('node:path');
 (async()=>{
- const browser=await chromium.launch({channel:'chrome',args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-audio-capture='+path.resolve('src/speaker_anon/web/audio/sample.wav')]});
+ const browser=await chromium.launch({channel:'chrome',args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-file-for-fake-audio-capture='+path.resolve('web/audio/sample.wav')]});
  try {
   const page=await browser.newPage({viewport:{width:390,height:844}});
   const errors=[],posts=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.method()==='POST') posts.push(r.url());});

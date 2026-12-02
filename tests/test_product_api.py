@@ -4,9 +4,9 @@ import numpy as np
 import soundfile as sf
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from speaker_anon.config import load_config
-from speaker_anon.workspaces import Workspaces
-from speaker_anon.product_api import install
+from core.config import load_config
+from backend.workspaces import Workspaces
+from backend.product_api import install
 
 def test_product_http_sessions_csrf_retries_and_expiry(tmp_path):
     c=load_config();c['output_dir']=str(tmp_path);clock=[100.]

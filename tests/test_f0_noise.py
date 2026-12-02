@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 import torch
-from speaker_anon.f0_noise import F0GaussianNoise,utterance_seed
+from core.f0_noise import F0GaussianNoise,utterance_seed
 
 def test_snr_mask_and_determinism():
     x=torch.sin(torch.arange(100000,dtype=torch.float32)).reshape(1,1,-1)

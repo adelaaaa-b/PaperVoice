@@ -37,7 +37,7 @@ const context=vm.createContext({Player,stopAudio(){},bindExclusive:a=>a,console,
  localStorage:{getItem:k=>persisted.get(k)||null,setItem:(k,v)=>persisted.set(k,v),removeItem:k=>persisted.delete(k)},
  sessionStorage:{getItem:k=>tabPersisted.get(k)||null,setItem:(k,v)=>tabPersisted.set(k,v),removeItem:k=>tabPersisted.delete(k)},
  fetch:server,AbortSignal:{timeout:()=>null},setTimeout:()=>1,clearTimeout(){},FormData:class extends Map{append(k,v){this.set(k,v);}},Date,structuredClone});
-let source=fs.readFileSync('src/speaker_anon/web/product.js','utf8').replace(/^import[^\n]*\n/,'').replace(/initialize\(\);\s*$/,'');
+let source=fs.readFileSync('web/product.js','utf8').replace(/^import[^\n]*\n/,'').replace(/initialize\(\);\s*$/,'');
 vm.runInContext(source,context);const run=s=>vm.runInContext(s,context);run('var actualMountVoices=mountVoices;render=()=>{};mountVoices=()=>{};showRoute=()=>{};navigate=()=>{};');context.fixtureBoot=boot;run('S.boot=fixtureBoot;');
 const file=(name='valid.wav',duration=4,size=100,extra={})=>({name,size,arrayBuffer:async()=>({duration,...extra})});
 async function select(f){context.fixtureFile=f;await run('selectFile(fixtureFile)');}
@@ -87,6 +87,6 @@ const checks=[];function check(name,f){f();checks.push(name);}
  run('preview.pause();preview.ended=true');await previewClick();assert.equal(run('preview.currentTime'),0);
  run('preview.pause();preview.reject=true');await previewClick();
  check('Preset preview pause/resume/end/error stays local and preserves selected voice',()=>{assert.equal(previewCard.children[3].hidden,false);assert.equal(previewButton.attrs['aria-pressed'],'false');assert.equal(run('S.voice'),'voice-01');});
- fs.mkdirSync('reports/delivery-check',{recursive:true});
- fs.writeFileSync('reports/delivery-check/frontend-state.json',JSON.stringify({evidence:'isolated DOM/media/transport substitutes',passed:checks.length,checks},null,2)+'\n');console.log(checks.length+' checks passed');
+
+ console.log(checks.length+' checks passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});

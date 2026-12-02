@@ -17,48 +17,95 @@
       "run": [
         "experiments/main/run_main40.py",
         "--run"
+      ],
+      "analyze": [
+        "experiments/main/analyze_main40.py"
       ]
     },
     "group": "main"
   },
-  "multiutterance": {
-    "description": "固定注册端，聚合1/3/5条匿名测试录音",
+  "risk": {
+    "description": "多段匿名录音身份关联：条数变化、等时长对照与原因分析",
     "evidence": "local evidence (download or regenerate; not committed)",
     "stages": {
       "verify": [
-        "experiments/bonus/verify_bonus_independent.py"
+        "experiments/bonus/verify_risk.py"
       ],
       "main": [
-        "experiments/bonus/run_bonus_multiutterance.py",
+        "experiments/bonus/risk.py",
         "main"
       ],
       "duration": [
-        "experiments/bonus/run_bonus_multiutterance.py",
+        "experiments/bonus/risk.py",
         "duration"
+      ],
+      "freeze": [
+        "experiments/bonus/risk.py",
+        "freeze"
+      ],
+      "diagnostics": [
+        "experiments/bonus/causes.py"
+      ],
+      "validate": [
+        "experiments/bonus/risk.py",
+        "validate"
       ]
     },
     "group": "bonus"
   },
-  "independent-combo": {
+  "validation": {
     "group": "bonus",
-    "description": "独立VCTK数据上的组合方案验证",
+    "description": "VCTK独立验证：原VQ48与完整改进方案比较",
     "evidence": "local evidence (download or regenerate; not committed)",
     "stages": {
       "verify": [
-        "experiments/independent_combo/verify.py"
+        "experiments/bonus/validation/verify.py"
+      ],
+      "prepare": [
+        "experiments/bonus/validation/prepare.py"
+      ],
+      "followup": [
+        "experiments/bonus/validation/accumulation_followup.py"
+      ],
+      "generate": [
+        "experiments/bonus/validation/generate.py"
+      ],
+      "transcribe": [
+        "experiments/bonus/validation/transcribe.py"
+      ],
+      "evaluate": [
+        "experiments/bonus/validation/evaluate.py"
+      ],
+      "check": [
+        "experiments/bonus/validation/check.py"
       ]
     }
   },
-  "final-bonus-supplement": {
+  "ablation": {
     "group": "bonus",
-    "description": "独立数据上的最后一轮消融与固定案例",
+    "description": "同一批VCTK样本消融：区分文字重合成与音高、停顿处理的效果",
     "evidence": "local evidence (download or regenerate; not committed)",
     "stages": {
       "prepare": [
-        "experiments/final_bonus_supplement/prepare.py"
+        "experiments/bonus/ablation/prepare.py"
       ],
       "verify": [
-        "experiments/final_bonus_supplement/verify.py"
+        "experiments/bonus/ablation/verify.py"
+      ],
+      "cases": [
+        "experiments/bonus/ablation/cases.py"
+      ],
+      "generate": [
+        "experiments/bonus/ablation/generate.py"
+      ],
+      "transcribe": [
+        "experiments/bonus/ablation/transcribe.py"
+      ],
+      "evaluate": [
+        "experiments/bonus/ablation/evaluate.py"
+      ],
+      "check": [
+        "experiments/bonus/ablation/check.py"
       ]
     }
   }

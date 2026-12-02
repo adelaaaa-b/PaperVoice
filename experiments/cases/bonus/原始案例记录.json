@@ -1,0 +1,476 @@
+{
+  "selection": "two F and two M speaker IDs selected by smallest sha256 of n015-final-case-20261120:SID before any text-only scores",
+  "case_ids": {
+    "F": [
+      "p244",
+      "p265"
+    ],
+    "M": [
+      "p246",
+      "p270"
+    ]
+  },
+  "note": "Fixed cases, not selected by performance. Top1 and margins use original cosine polarity; they are not EER.",
+  "cases": [
+    {
+      "speaker": "p244",
+      "sex": "F",
+      "attack_diagnostic": {
+        "vq48": {
+          "pooled_target_margin": -0.03706829300409453,
+          "single_top1_hits_of_5": 0
+        },
+        "text_vq48": {
+          "pooled_target_margin": -0.026887314042884025,
+          "single_top1_hits_of_5": 0
+        },
+        "text_pitch_pause": {
+          "pooled_target_margin": -0.052834945787689325,
+          "single_top1_hits_of_5": 0
+        }
+      },
+      "clips": [
+        {
+          "uid": "p244_pair04",
+          "reference": "It is the last meeting of the season. That is all in the past.",
+          "source": "data/VCTK/independent_combo_20261120/composite/p244_pair04.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p244_pair04/vq48.wav",
+              "asr": "IT IS THE LAST MEETING OF THE SEASON BOD IS ALL IN THE PAST"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p244_pair04/text_vq48.wav",
+              "asr": "IT IS THE LAST MEETING OF THE SEASON THAT IS ALL IN THE PAST"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p244_pair04/text_pitch_pause.wav",
+              "asr": "IT IS THE LAST MEETING OF THE SEASON THAT IS ALL IN THE PAST"
+            }
+          }
+        },
+        {
+          "uid": "p244_pair05",
+          "reference": "She was there for the start of the campaign. This trend is likely to strengthen.",
+          "source": "data/VCTK/independent_combo_20261120/composite/p244_pair05.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p244_pair05/vq48.wav",
+              "asr": "SHE WAS THERE FOR THE START OF THE CAMPAIGN THIS TREND IS LIKELY TO STRENGTHEN"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p244_pair05/text_vq48.wav",
+              "asr": "SHE WAS THERE FOR THE START OF THE CAMPAIGN THIS DREAD IS LIKELY TO STRENGTHEN"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p244_pair05/text_pitch_pause.wav",
+              "asr": "SHE WAS THERE FROM THE START OF THE CAMPAIGN THIS TREND IS LIKELY TO STRENGTHEN"
+            }
+          }
+        },
+        {
+          "uid": "p244_pair06",
+          "reference": "The end result is the same. It is only the beginning.",
+          "source": "data/VCTK/independent_combo_20261120/composite/p244_pair06.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p244_pair06/vq48.wav",
+              "asr": "THE END H RESULT IS THE SAME IT'S ONLY THE BEGINNING"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p244_pair06/text_vq48.wav",
+              "asr": "THE END RESULT IS THE SAME IT'S ONLY THE BEGINNING"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p244_pair06/text_pitch_pause.wav",
+              "asr": "THE EDGE RESULT IS THE SAME IT'S ONLY THE BEGINNING"
+            }
+          }
+        },
+        {
+          "uid": "p244_pair07",
+          "reference": "Hopefully, it will come from someone on our side. The company continues to grow.",
+          "source": "data/VCTK/independent_combo_20261120/composite/p244_pair07.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p244_pair07/vq48.wav",
+              "asr": "HOPEFULLY IT WILL COME FROM SOMEONE ON OUR SIDE THE COMPANY CONTINUES TO GROW"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p244_pair07/text_vq48.wav",
+              "asr": "HOPEFULLY IT WILL COME FROM SOME ONE ON OUR SIDE THE COMPANY CONTINUES TO GROW"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p244_pair07/text_pitch_pause.wav",
+              "asr": "HOPEFULLY IT WILL COME FROM SOME ONE ON OUR SIDE THE COMPANY CONTINUES TO GROW"
+            }
+          }
+        },
+        {
+          "uid": "p244_pair08",
+          "reference": "Only water is currently allowed. There is a demand for it.",
+          "source": "data/VCTK/independent_combo_20261120/composite/p244_pair08.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p244_pair08/vq48.wav",
+              "asr": "ONLY WATER IS CURTLY ALLOWED THERE IS A DEMAND FOR IT"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p244_pair08/text_vq48.wav",
+              "asr": "ONLY WATER IS CURRENTLY ALLOWED THERE IS A DEMAND FOR IT"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p244_pair08/text_pitch_pause.wav",
+              "asr": "ONLY WATER IS CURRENTLY ALLOWED THERE IS A DEMAND FOR IT"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "speaker": "p265",
+      "sex": "F",
+      "attack_diagnostic": {
+        "vq48": {
+          "pooled_target_margin": -0.02481136831358921,
+          "single_top1_hits_of_5": 0
+        },
+        "text_vq48": {
+          "pooled_target_margin": -0.04977628776676002,
+          "single_top1_hits_of_5": 0
+        },
+        "text_pitch_pause": {
+          "pooled_target_margin": -0.048334587067390355,
+          "single_top1_hits_of_5": 0
+        }
+      },
+      "clips": [
+        {
+          "uid": "p265_pair04",
+          "reference": "Blood samples were taken. Jim Wallace, justice minister, has refused to hold an inquiry.",
+          "source": "data/VCTK/independent_combo_20261120/composite/p265_pair04.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p265_pair04/vq48.wav",
+              "asr": "BLOOD SAMPLES WERE TAKEN JIM WALLASE JUSTICE MINISTER HAS REFUSED TO HOLD AN INQUIRY"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p265_pair04/text_vq48.wav",
+              "asr": "BLOOD SAMPLES WERE TAKEN JIM WALLACE JUSTICE MINISTER HAS REFUSED TO HOLD AN INQUIRY"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p265_pair04/text_pitch_pause.wav",
+              "asr": "BLOOD SAMPLES WERE TAKEN JIM WALLACE JUSTICE MINISTER HAS REFUSED TO HOLD AN INQUIRY"
+            }
+          }
+        },
+        {
+          "uid": "p265_pair05",
+          "reference": "We are not going to forget. It was a virus.",
+          "source": "data/VCTK/independent_combo_20261120/composite/p265_pair05.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p265_pair05/vq48.wav",
+              "asr": "WE ARE NOT GOING TO FORGET IT WAS AVARUS"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p265_pair05/text_vq48.wav",
+              "asr": "WE ARE NOT GOING TO FORGET IT WAS OVARUS"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p265_pair05/text_pitch_pause.wav",
+              "asr": "WE ARE NOT GOING TO FORGET IT WAS AVARUS"
+            }
+          }
+        },
+        {
+          "uid": "p265_pair06",
+          "reference": "The minister is the engineer. The award to Senator Mitchell was announced by the Foreign Office.",
+          "source": "data/VCTK/independent_combo_20261120/composite/p265_pair06.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p265_pair06/vq48.wav",
+              "asr": "THE MINISTER IS THE ENGINEER THE AWARD TO SENATOR MITCHELL WAS ANNOUNCED BY THE FOREIGN OFFICE"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p265_pair06/text_vq48.wav",
+              "asr": "THE MINISTER IS THE ENGINEER THE AWARD TO SENATOR MITCHELL WAS ANNOUNCED BY THE FOREIGN OFFICE"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p265_pair06/text_pitch_pause.wav",
+              "asr": "THE MINISTER IS THE ENGINEER THE A WORD TO SENATOR MITCHELL WAS ANNOUNCED BY THE FOREIGN OFFICE"
+            }
+          }
+        },
+        {
+          "uid": "p265_pair07",
+          "reference": "Treatment is aimed at the symptoms. What has altered?",
+          "source": "data/VCTK/independent_combo_20261120/composite/p265_pair07.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p265_pair07/vq48.wav",
+              "asr": "TREATMENT IS AIMED AT THE SYMPTOMS WHAT HAS ALTERED"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p265_pair07/text_vq48.wav",
+              "asr": "TREAVMENT IS AIMED AT THE SYMPTOMS WHAT IS ALTERED"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p265_pair07/text_pitch_pause.wav",
+              "asr": "TREATMENT IS AIMED AT THE SYMPTOMS WHAT IS ALTERED"
+            }
+          }
+        },
+        {
+          "uid": "p265_pair08",
+          "reference": "It wasn't just the character and energy of the playing. Last night was a key episode.",
+          "source": "data/VCTK/independent_combo_20261120/composite/p265_pair08.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p265_pair08/vq48.wav",
+              "asr": "IT WASN'T JUST THE CHARACTER AND ENERGY OF THE PLAYING LAST NIGHT WAS A KEY EPISODE"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p265_pair08/text_vq48.wav",
+              "asr": "IT WASN'T JUST THE CHARACTER AND ENERGY OF THE PLAYING LAST NIGHT WAS A KEY EPISODE"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p265_pair08/text_pitch_pause.wav",
+              "asr": "IT WASN'T JUST THE CHARACTER AND ENERGY OF THE PLAYING LAST NIGHT WAS A KEY EPISODE"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "speaker": "p246",
+      "sex": "M",
+      "attack_diagnostic": {
+        "vq48": {
+          "pooled_target_margin": -0.01268089389463456,
+          "single_top1_hits_of_5": 2
+        },
+        "text_vq48": {
+          "pooled_target_margin": -0.05267189790434679,
+          "single_top1_hits_of_5": 0
+        },
+        "text_pitch_pause": {
+          "pooled_target_margin": -0.022046115285736856,
+          "single_top1_hits_of_5": 0
+        }
+      },
+      "clips": [
+        {
+          "uid": "p246_pair04",
+          "reference": "He had taken everything from me. Hartley should know.",
+          "source": "data/VCTK/independent_combo_20261120/composite/p246_pair04.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p246_pair04/vq48.wav",
+              "asr": "HE HAD TAKEN EVERYTHING FROM ME HARTLEY SHOULD KNOW"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p246_pair04/text_vq48.wav",
+              "asr": "HE HAD TAKEN EVERYTHING FROM ME HARTLEY SHOULD KNOW"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p246_pair04/text_pitch_pause.wav",
+              "asr": "HE HAD TAKEN EVERYTHING FROM ME HARDLY SHOULD KNOW"
+            }
+          }
+        },
+        {
+          "uid": "p246_pair05",
+          "reference": "I'm very lucky. Who will do it?",
+          "source": "data/VCTK/independent_combo_20261120/composite/p246_pair05.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p246_pair05/vq48.wav",
+              "asr": "I'M VERY LUCKY WHO WILL DO IT"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p246_pair05/text_vq48.wav",
+              "asr": "I AM VERY LUCKY WHO WILL DO IT"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p246_pair05/text_pitch_pause.wav",
+              "asr": "I'M VERY LUCKY WHO WILL DO IT"
+            }
+          }
+        },
+        {
+          "uid": "p246_pair06",
+          "reference": "Is that an issue? You must have a government and a good civil service.",
+          "source": "data/VCTK/independent_combo_20261120/composite/p246_pair06.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p246_pair06/vq48.wav",
+              "asr": "IS THAT AN ISSUE YOU MUST HAVE A GOVERNMENT AND A GOOD CIVIL SERVICE"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p246_pair06/text_vq48.wav",
+              "asr": "IS THAT AN ISSUE YOU MUST HAVE A GOVERNMENT AND A GOOD CIVIL SERVICE"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p246_pair06/text_pitch_pause.wav",
+              "asr": "IS THAT AN ISSUE YOU MUST HAVE A GOVERNMENT AND A GOOD CIVIL SERVICE"
+            }
+          }
+        },
+        {
+          "uid": "p246_pair07",
+          "reference": "Alex Smith has been a massive influence on my career as well. The election is total confusion and chaos.",
+          "source": "data/VCTK/independent_combo_20261120/composite/p246_pair07.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p246_pair07/vq48.wav",
+              "asr": "ALEC SMITH HAS BEEN A MASSIVE INFLUENCE ON MY CAREER AS WELL THE ELECTION IS TOTAL CONFUSION IN CHAOS"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p246_pair07/text_vq48.wav",
+              "asr": "ALEC SMITH HAS BEEN A MASSIVE INFLUENCE ON MY CAREER AS WELL THE ELECTION IS TOTAL CONFUSION AND CHAOS"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p246_pair07/text_pitch_pause.wav",
+              "asr": "ALEC SMITH HAS BEEN A MASS OF INFLUENCE ON MY CAREER AS WELL THE ELECTION IS TOOTAL CONFUSION AND CHAOS"
+            }
+          }
+        },
+        {
+          "uid": "p246_pair08",
+          "reference": "A police inquiry began about two weeks before the General Election. Rangers can expect a physical battle in the national stadium tonight.",
+          "source": "data/VCTK/independent_combo_20261120/composite/p246_pair08.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p246_pair08/vq48.wav",
+              "asr": "A POLICE INQUIRY BEGAN ABOUT TWO WEEKS BEFORE THE GENERAL ELECTION RANGERS CAN EXPECT A PHYSICAL BATTLE IN THE NATIONAL STADIUM TO NIGHT"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p246_pair08/text_vq48.wav",
+              "asr": "A POLICE INQUIRY BEGAN ABOUT TWO WEEKS BEFORE THE GENERAL ELECTION RANGERS CAN EXPECT A PHYSICAL BATTLE IN THE NATIONAL STADIUM TO NIGHT"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p246_pair08/text_pitch_pause.wav",
+              "asr": "A POLICE INQUIRY BEGAN ABOUT TWO WEEKS BEFORE THE GENERAL ELECTION RANGERS CAN EXPECT A PHYSICAL BATTLE IN NATIONAL STADIUM TO NIGHT"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "speaker": "p270",
+      "sex": "M",
+      "attack_diagnostic": {
+        "vq48": {
+          "pooled_target_margin": -0.012236179538076652,
+          "single_top1_hits_of_5": 1
+        },
+        "text_vq48": {
+          "pooled_target_margin": -0.005616958880889311,
+          "single_top1_hits_of_5": 0
+        },
+        "text_pitch_pause": {
+          "pooled_target_margin": -0.008870793951535338,
+          "single_top1_hits_of_5": 2
+        }
+      },
+      "clips": [
+        {
+          "uid": "p270_pair04",
+          "reference": "The rainbow is a division of white light into many beautiful colors. The difference in the rainbow depends considerably upon the size of the drops, and the width of the colored band increases as the size of the drops increases.",
+          "source": "data/VCTK/independent_combo_20261120/composite/p270_pair04.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p270_pair04/vq48.wav",
+              "asr": "THE RAINBOW IS A DIVISION OF WHITE LIGHT INTO MANY BEAUTIFUL COLORS THE DIFFERENCE IN THE RAINBOW DEPENDS CONSIDERABLY UPON THE SIZE OF THE DROPS AND THE WIDTH OF THE COLIRD BOND INCREASES AS THE SIZE OF THE DROPS INCREASES"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p270_pair04/text_vq48.wav",
+              "asr": "THE RAINBOW IS A DIVISION OF WHITE LIGHT INTO MANY BEAUTIFUL COLORS THE DIFFERENCE IN THE RAINBOW DEPENDS CONSIDERABLY UPON THE SIZE OF THE DROPS AND THE WIDTH OF THE COLORED BAND INCREASES AS THE SIZE OF THE DROPS INCREASES"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p270_pair04/text_pitch_pause.wav",
+              "asr": "THE RAINBOW IS A DIVISION OF WHITE LIGHT INTO MANY BEAUTIFUL COLORS THE DIFFERENCE IN THE RAINBOW DEPENDS CONSIDERABLY UPON THE SIZE OF THE DROPS AND  WIDTH OF THE COLORED BAND INCREASES AS THE SIZE OF THE DROPS INCREASES"
+            }
+          }
+        },
+        {
+          "uid": "p270_pair05",
+          "reference": "They were to blame for the first two goals. Others have tried to explain the phenomenon physically.",
+          "source": "data/VCTK/independent_combo_20261120/composite/p270_pair05.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p270_pair05/vq48.wav",
+              "asr": "THEY WERE TO BLAME FOR THE FIRST TWO GOALS OTHERS HAVE TRIED TO EXPLAIN THE PHENOMENONS PHYSICALLY"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p270_pair05/text_vq48.wav",
+              "asr": "THEY WERE TO BLAME FOR THE FIRST TWO GORES OTHERS HAVE TRIED TO EXPLAIN THE PHENOMENON PHYSICALLY"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p270_pair05/text_pitch_pause.wav",
+              "asr": "THEY WERE TO BLAME FOR THE FIRST TWO GORES OTHERS HAVE TRIED TO EXPLAIN THE PHENOMENON PHYSICALLY"
+            }
+          }
+        },
+        {
+          "uid": "p270_pair06",
+          "reference": "The selection will be made by the International Olympic Committee next year. I came here this week to work.",
+          "source": "data/VCTK/independent_combo_20261120/composite/p270_pair06.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p270_pair06/vq48.wav",
+              "asr": "THE SELECTION WILL BE MADE BY THE INTERNATIONAL LYMPIC COMMITTEE NEXT YEAR I CAME HERE THIS WEEK TO WORK"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p270_pair06/text_vq48.wav",
+              "asr": "THE SELECTION WILL BE MADE BY THE INTERNATIONAL OLYMPIT COMMITTEE NEXT YEAR I CAME HERE THIS WEEK TO WORK"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p270_pair06/text_pitch_pause.wav",
+              "asr": "THE SELECTION WILL BE MADE BY THE INTERNATIONAL OLYMPIC COMMITTEE NEXT YEAR I CAME HERE THIS WEEK TO WORK"
+            }
+          }
+        },
+        {
+          "uid": "p270_pair07",
+          "reference": "The Greeks used to imagine that it was a sign from the gods to foretell war or heavy rain. Must be prepared to use it.",
+          "source": "data/VCTK/independent_combo_20261120/composite/p270_pair07.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p270_pair07/vq48.wav",
+              "asr": "THE GREEKS USED TO IMAGINE THAT IT WAS A SIGN FROM THE GODS TO FORETELL WALL OR HEAVY RAIN MUST BE PREPARED TO USE IT"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p270_pair07/text_vq48.wav",
+              "asr": "THE GREEKS WHO USED TO IMAGINE THAT IT WAS A SIGN FROM THE GODS TO FORETELL WAR OR HEAVY RAIN MUST BE PREPARED TO USE IT"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p270_pair07/text_pitch_pause.wav",
+              "asr": "THE GREEKS HUHES DO IMAGINE THAT IT WAS A SIGN FROM THE GODS TO FORETELL WAR OR HEAVY RAIN MUST BE PREPARED TO USE IT"
+            }
+          }
+        },
+        {
+          "uid": "p270_pair08",
+          "reference": "That was the theory, anyway. Merger would be entirely logical.",
+          "source": "data/VCTK/independent_combo_20261120/composite/p270_pair08.flac",
+          "outputs": {
+            "vq48": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p270_pair08/vq48.wav",
+              "asr": "THAT WAS THE THEORY ANYWAY MERJA WOULD BE ENTIRELY LOGICAL"
+            },
+            "text_vq48": {
+              "audio": "outputs/benchmarks/final_bonus_supplement_20261120/audio/p270_pair08/text_vq48.wav",
+              "asr": "THAT WAS THE THEORY ANYWAY MERGER WOULD BE ENTIRELY LOGICAL"
+            },
+            "text_pitch_pause": {
+              "audio": "outputs/benchmarks/independent_combo_20261120/audio/p270_pair08/text_pitch_pause.wav",
+              "asr": "THAT WAS THE THEORY ANYWAY MERGER WOULD BE ENTIRELY LOGICAL"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

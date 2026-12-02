@@ -4,9 +4,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 import soundfile as sf
-from speaker_anon.config import load_config
-from speaker_anon.workspaces import Workspaces, Problem
-from speaker_anon.audio import save_audio
+from core.config import load_config
+from backend.workspaces import Workspaces, Problem
+from core.audio import save_audio
 
 class FakeModel:
     def __init__(self,c):self.c=c;self.calls=0;self.fail=False;self.enter=None;self.release=None

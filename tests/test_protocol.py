@@ -1,5 +1,5 @@
 from collections import Counter
-from speaker_anon.benchmark import build_trials
+from core.benchmark import build_trials
 
 def test_fixed_trial_counts_and_source_labels():
     rows=[]

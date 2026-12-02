@@ -1,7 +1,7 @@
 import numpy as np
-from speaker_anon.main_statistics import prepare_eer,fast_eer,paired_statistics
-from speaker_anon.uncertainty import weighted_eer
-from speaker_anon.benchmark import build_trials,PROTOCOLS
+from experiments.main.statistics import prepare_eer,fast_eer,paired_statistics
+from core.uncertainty import weighted_eer
+from core.benchmark import build_trials,PROTOCOLS
 
 def test_sorted_eer_handles_zero_weight_ties():
     rng=np.random.default_rng(17)

@@ -16,15 +16,15 @@ import torch
 import yaml
 
 ROOT=Path(__file__).resolve().parents[2]
-sys.path.insert(0,str(ROOT/"src"))
-from speaker_anon.config import load_config,digest,write_json
-from speaker_anon.dataset import read_manifest,validate_manifest,write_csv
-from speaker_anon.pipeline import Engine
-from speaker_anon.f0_noise import F0GaussianNoise,ALGORITHM
-from speaker_anon.audio import save_audio
-from speaker_anon.benchmark import PROTOCOLS,build_trials
-from speaker_anon.metrics import corpus_wer,eer,enroll,wer
-from speaker_anon.evidence import validate_coverage,TRIAL_FIELDS
+sys.path.insert(0,str(ROOT))
+from core.config import load_config,digest,write_json
+from core.dataset import read_manifest,validate_manifest,write_csv
+from core.pipeline import Engine
+from core.f0_noise import F0GaussianNoise,ALGORITHM
+from core.audio import save_audio
+from core.benchmark import PROTOCOLS,build_trials
+from core.metrics import corpus_wer,eer,enroll,wer
+from core.evidence import validate_coverage,TRIAL_FIELDS
 
 CONDITION="vq48_f0_snr15"
 CONDITIONS=("original","no_vq","vq48",CONDITION)
@@ -123,7 +123,7 @@ def execute(args):
     write_json(out/"provenance.json",engine.prov)
     shutil.copyfile(ROOT/getattr(args,"plan","configs/f0_experiment.json"),out/"frozen_plan.json")
     with zipfile.ZipFile(out/"source_snapshot.zip","w",compression=zipfile.ZIP_DEFLATED) as z:
-        for folder in ("src","scripts","tests","configs"):
+        for folder in ("core","experiments","tests","configs"):
             for p in sorted((ROOT/folder).rglob('*')):
                 if p.is_file() and p.suffix in (".py",".json",".yaml",".txt") and "__pycache__" not in p.parts:z.write(p,p.relative_to(ROOT))
     original_asr=[json.loads(x) for x in (base/"asr_results.jsonl").read_text().splitlines()]

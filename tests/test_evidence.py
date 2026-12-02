@@ -1,11 +1,11 @@
 import copy
 import numpy as np
 import pytest
-from speaker_anon.evidence import validate_coverage
-from speaker_anon.benchmark import build_trials,PROTOCOLS
-from speaker_anon.uncertainty import weighted_eer
-from speaker_anon.uncertainty import bootstrap
-from speaker_anon.metrics import eer
+from core.evidence import validate_coverage
+from core.benchmark import build_trials,PROTOCOLS
+from core.uncertainty import weighted_eer
+from core.uncertainty import bootstrap
+from core.metrics import eer
 
 def test_duplicate_score_cannot_pass_count_gate():
     rows=[{"speaker_id":f"{sex}{s}","sex":sex,"utterance_id":f"{sex}{s}_{u}","role":"enroll" if u<3 else "test"}

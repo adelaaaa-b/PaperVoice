@@ -1,0 +1,270 @@
+{
+  "speakers": 32,
+  "utterances": 256,
+  "test_utterances": 160,
+  "word_counts": {
+    "vq48": {
+      "errors": 194,
+      "words": 2541
+    },
+    "text_pitch_pause": {
+      "errors": 153,
+      "words": 2541
+    }
+  },
+  "source_whisper_WER": {
+    "point": 2.085792994883904,
+    "ci95": [
+      1.4035734963201665,
+      2.796714617962744
+    ]
+  },
+  "methods": {
+    "vq48": {
+      "WER": {
+        "point": 7.634789452971272,
+        "ci95": [
+          6.361304001815743,
+          9.041112057626778
+        ],
+        "delta_vs_vq48": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "cosine1": {
+        "raw_eer": {
+          "point": 49.625,
+          "ci95": [
+            45.36023556753277,
+            51.87500000000001
+          ]
+        },
+        "attacker_eer": {
+          "point": 49.625,
+          "ci95": [
+            45.10363187974743,
+            49.82467386414754
+          ]
+        },
+        "attacker_delta_vs_vq48": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "cosine5": {
+        "raw_eer": {
+          "point": 37.5,
+          "ci95": [
+            31.13733573022564,
+            46.875
+          ]
+        },
+        "attacker_eer": {
+          "point": 37.5,
+          "ci95": [
+            31.13733573022564,
+            46.875
+          ]
+        },
+        "attacker_delta_vs_vq48": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "score_mean5": {
+        "raw_eer": {
+          "point": 46.875,
+          "ci95": [
+            40.62454312865497,
+            54.52853025043392
+          ]
+        },
+        "attacker_eer": {
+          "point": 46.875,
+          "ci95": [
+            40.45576208912768,
+            50.0
+          ]
+        },
+        "attacker_delta_vs_vq48": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "center_before5": {
+        "raw_eer": {
+          "point": 44.166666666666664,
+          "ci95": [
+            33.07105458296574,
+            51.94733406334231
+          ]
+        },
+        "attacker_eer": {
+          "point": 44.166666666666664,
+          "ci95": [
+            32.14285714285714,
+            46.904001539053475
+          ]
+        },
+        "attacker_delta_vs_vq48": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      }
+    },
+    "text_pitch_pause": {
+      "WER": {
+        "point": 6.02125147579693,
+        "ci95": [
+          4.973716134249899,
+          7.126411222302894
+        ],
+        "delta_vs_vq48": {
+          "point": -1.6135379771743417,
+          "ci95": [
+            -2.908472904498511,
+            -0.30807910626373686
+          ]
+        }
+      },
+      "cosine1": {
+        "raw_eer": {
+          "point": 50.37499999999999,
+          "ci95": [
+            47.14896616541353,
+            53.75000000000001
+          ]
+        },
+        "attacker_eer": {
+          "point": 47.708333333333336,
+          "ci95": [
+            44.91045897037744,
+            49.45971717723363
+          ]
+        },
+        "attacker_delta_vs_vq48": {
+          "point": -1.916666666666661,
+          "ci95": [
+            -3.6370031226788067,
+            2.8153457242763356
+          ]
+        }
+      },
+      "cosine5": {
+        "raw_eer": {
+          "point": 47.5,
+          "ci95": [
+            41.519173742546016,
+            55.62675233644859
+          ]
+        },
+        "attacker_eer": {
+          "point": 47.5,
+          "ci95": [
+            40.625,
+            50.0
+          ]
+        },
+        "attacker_delta_vs_vq48": {
+          "point": 9.999999999999998,
+          "ci95": [
+            -2.1441454188013784,
+            15.82823975548601
+          ]
+        }
+      },
+      "score_mean5": {
+        "raw_eer": {
+          "point": 49.166666666666664,
+          "ci95": [
+            42.97471028488653,
+            57.07813568364026
+          ]
+        },
+        "attacker_eer": {
+          "point": 48.333333333333336,
+          "ci95": [
+            40.625,
+            50.0
+          ]
+        },
+        "attacker_delta_vs_vq48": {
+          "point": 1.4583333333333337,
+          "ci95": [
+            -6.251358695652173,
+            6.822924752885161
+          ]
+        }
+      },
+      "center_before5": {
+        "raw_eer": {
+          "point": 46.458333333333336,
+          "ci95": [
+            37.55607707509882,
+            54.546497080900735
+          ]
+        },
+        "attacker_eer": {
+          "point": 46.458333333333336,
+          "ci95": [
+            37.010428907168034,
+            49.353586427939874
+          ]
+        },
+        "attacker_delta_vs_vq48": {
+          "point": 2.2916666666666696,
+          "ci95": [
+            -5.295801381218527,
+            12.154787530893715
+          ]
+        }
+      }
+    }
+  },
+  "decision": {
+    "passed": false,
+    "rule": "AA5 attacker EER +>=2 pp, paired 95% lower>0; WER delta paired 95% upper<=1 pp; no negative point delta on either secondary attack"
+  },
+  "accumulation_analysis": {
+    "status": "post-hoc secondary analysis; no new inference or speakers",
+    "source": "bootstrap.npz; same paired sex-stratified 2000 draws",
+    "metric": "attacker-oriented AA1 EER minus AA5 EER",
+    "vq48": {
+      "point_pp": 12.124999999999996,
+      "paired_ci95_pp": [
+        1.7161718432232105,
+        16.823697640351295
+      ]
+    },
+    "text_pitch_pause": {
+      "point_pp": 0.20833333333333814,
+      "paired_ci95_pp": [
+        -3.152656554815278,
+        6.964502743423988
+      ]
+    },
+    "baseline_minus_combo_decline": {
+      "point_pp": 11.916666666666659,
+      "paired_ci95_pp": [
+        -1.4223150709134027,
+        16.793454011556772
+      ]
+    }
+  }
+}

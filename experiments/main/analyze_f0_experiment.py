@@ -7,17 +7,17 @@ import sys
 import numpy as np
 
 ROOT=Path(__file__).resolve().parents[2]
-sys.path.insert(0,str(ROOT/"src"))
-from speaker_anon.config import write_json,digest
-from speaker_anon.dataset import read_manifest
-from speaker_anon.metrics import eer,corpus_wer
-from speaker_anon.uncertainty import bootstrap
+sys.path.insert(0,str(ROOT))
+from core.config import write_json,digest
+from core.dataset import read_manifest
+from core.metrics import eer,corpus_wer
+from core.uncertainty import bootstrap
 from run_f0_experiment import CONDITIONS,CONDITION,ALL_PROTOCOLS
 
 def main_bootstrap(root):
     main=root/'seed_2026'
     signature={name:digest(main/name) for name in ('manifest.csv','asr_results.jsonl','scores.csv')}
-    signature['analysis_code']=digest(ROOT/'src/speaker_anon/uncertainty.py')
+    signature['analysis_code']=digest(ROOT/'core/uncertainty.py')
     cache=root/'main_bootstrap.json'
     if cache.exists():
         saved=json.loads(cache.read_text())
@@ -100,7 +100,7 @@ def analyze(root):
             'causality':'fourth vs VQ48 changes only F0; noVQ vs VQ48 uses two trained bundles, not pure VQ causality',
             'reverse_causality':'not an observational temporal inference; no such claim'},
         'analysis_source_sha256':digest(Path(__file__)),
-        'uncertainty_source_sha256':digest(ROOT/'src/speaker_anon/uncertainty.py')}
+        'uncertainty_source_sha256':digest(ROOT/'core/uncertainty.py')}
     write_json(root/'analysis.json',result)
     np.savez_compressed(root/'bootstrap_samples.npz',**{k.replace('/','__'):np.array(v) for k,v in samples.items()})
     with (root/'four_group_results.csv').open('w',newline='') as f:

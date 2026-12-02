@@ -7,14 +7,14 @@ import sys
 import time
 import numpy as np
 import soundfile as sf
-ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'src'))
-from speaker_anon.config import digest,write_json
-from speaker_anon.dataset import read_manifest,validate_manifest
-from speaker_anon.config import load_config
-from speaker_anon.evidence import validate_coverage,trial_key
-from speaker_anon.metrics import wer,corpus_wer,eer
-from speaker_anon.f0_noise import ALGORITHM,utterance_seed
-from speaker_anon.main_statistics import paired_statistics
+ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT))
+from core.config import digest,write_json
+from core.dataset import read_manifest,validate_manifest
+from core.config import load_config
+from core.evidence import validate_coverage,trial_key
+from core.metrics import wer,corpus_wer,eer
+from core.f0_noise import ALGORITHM,utterance_seed
+from experiments.main.statistics import paired_statistics
 from run_main40 import OUT,OLD,OLD_F0,SEEDS,CONDITIONS,CONDITION,ALL_PROTOCOLS,jsonl,inventory
 
 def audit():
@@ -146,7 +146,7 @@ def analyze():
         cases.append({'utterance_id':uid,'speaker_id':r['speaker_id'],'reference':r['reference_text'],'vq48_transcript':v['transcript'],'f0_transcripts':{str(s):a['transcript'] for s,a in zip(SEEDS,noisy)},'vq48_errors':errors(v),'f0_seed_errors':[errors(a) for a in noisy],'mean_extra_errors':float(np.mean([errors(a) for a in noisy])-errors(v))})
     cases.sort(key=lambda r:(r['mean_extra_errors'],r['utterance_id']))
     write_json(OUT/'cases.json',{'all_cases':cases,'extremes_are_illustrative_not_representative':True,'human_listening':'not_performed'})
-    signatures['statistics_code']=digest(ROOT/'src/speaker_anon/main_statistics.py');signatures['analysis_code']=digest(Path(__file__))
+    signatures['statistics_code']=digest(ROOT/'experiments/main/statistics.py');signatures['analysis_code']=digest(Path(__file__))
     write_json(OUT/'analysis_provenance.json',signatures)
     report(stats,verify,cohorts,cases,rows)
     write_json(OUT/'analysis_progress.json',{'stage':'complete'})
@@ -222,7 +222,7 @@ def report(stats,verify,cohorts,cases,rows):
         '复核命令（只读取推理证据并重算，不重跑模型）：','',
         '```bash','.venv-core/bin/python experiments/main/analyze_main40.py --verify-only','```','',
         '本次不包含：华为云部署、前端接入、新模型训练、多条语音累积身份泄露加分实验。']
-    path=ROOT/'reports/MAIN40_EXPERIMENT_REPORT.md';path.write_text('\n'.join(lines)+'\n')
+    path=ROOT/'experiments/results/main/generated_report.txt';path.write_text('\n'.join(lines)+'\n')
     write_json(OUT/'report_manifest.json',{'report':str(path.relative_to(ROOT)),'sha256':digest(path),'statistics_sha256':digest(OUT/'statistics.json'),'verification_sha256':digest(OUT/'final_verification.json')})
     print(json.dumps({'report':str(path),'primary':{k:v for k,v in comp.items() if k.startswith('all/f0_mean_minus_vq48')}},ensure_ascii=False,indent=2),flush=True)
 

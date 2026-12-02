@@ -14,8 +14,20 @@ data/VCTK/
 data/smoke/
 outputs/
 reports/
-third_party/SA-toolkit/
-third_party/sa-source.tar.gz
+vendor/
+vendor-source.tar.gz
 *.part
 *.download.lock
 configs/resources.lock.guard
+
+# Full delivery resources; ship these in the separate full bundle
+data/archives/
+data/manifests/test_mini.csv
+data/manifests/test_mini.json
+
+experiments/cases/bonus/generated/
+experiments/results/main/generated_report.txt
+
+# Word temporary lock files
+.~*.docx
+~$*.docx

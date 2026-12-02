@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#f7f5ef" />
+    <title>PaperVoice — Voice conversion</title>
+    <link rel="icon" href="/static/assets/logo-wave.svg" />
+    <link rel="stylesheet" href="/static/assets/fonts.css" />
+    <link rel="stylesheet" href="/static/product.css" />
+    <script type="module" src="/static/product.js?v=expired-upload-fix-20261122"></script>
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+    <div class="page">
+      <header>
+        <a href="/" data-nav class="brand"
+          ><img src="/static/assets/logo-wave.svg" alt="" />PaperVoice</a
+        >
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <a href="/how-it-works" data-nav>How it works</a>
+          <a href="/cases/main/index.html">Experiment cases</a>
+          <button id="session-button" class="secondary">Recent recordings</button>
+        </nav>
+        <button id="menu-button" class="mobile-only">Menu</button>
+      </header>
+      <main id="main" tabindex="-1">
+        <div id="global-error" class="error" role="alert" hidden></div>
+        <section id="studio-page" hidden>
+          <div class="intro row">
+            <div>
+              <h1>Change your voice</h1>
+              
+            </div>
+            <span id="service-badge" class="badge">Connecting…</span>
+          </div>
+          <div id="recording-summary" class="card row mobile-only" hidden>
+            <div>
+              <p id="summary-name"></p>
+              <p id="summary-meta" class="small"></p>
+            </div>
+            <button id="edit-choices">Edit choices</button>
+          </div>
+          <div class="workspace">
+            <div id="choices">
+              <section class="card input-card">
+                <div class="row">
+                  <h2>1. Add your voice</h2>
+                  <span id="ready-badge" class="badge" hidden>Ready</span>
+                </div>
+                <div id="dropzone">
+                  <div class="actions entry-actions">
+                  <button type="button" data-record disabled class="primary"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg> Record voice</button>
+                  <button id="choose-file" class="secondary">
+                    Upload audio
+                  </button>
+                  </div>
+                  <p id="limits" class="small"></p>
+                  <p class="small">Or drop a file here. Best with one person speaking English.</p>
+                </div>
+                <input
+                  id="file-input"
+                  type="file"
+                  accept=".wav,.flac,audio/wav,audio/flac"
+                  hidden
+                />
+                <div id="source-panel" hidden>
+                  <div class="source-title">
+                    <img src="/static/assets/v04-result-imgGroup1.svg" alt="" />
+                    <p id="file-name"></p>
+                  </div>
+                  <p id="file-meta" class="small"></p>
+                  <div id="input-player"></div>
+                  <div class="actions">
+                    <button data-record disabled>Record again</button>
+                    <button id="replace-file">Replace audio</button
+                    ><button id="clear-file">Clear selection</button>
+                  </div>
+                </div>
+                <p id="input-error" class="error" role="alert" hidden></p>
+                <button data-sample class="text">Use a sample instead</button>
+
+              </section>
+              <section class="card voices-card" id="voices-section">
+                <h2>2. Choose a voice</h2>
+                <p class="small">Select a voice. Use Preview to listen first.</p>
+                <div
+                  id="voices"
+                  role="radiogroup"
+                  aria-label="Choose a voice"
+                ></div>
+              </section>
+              <button id="generate" class="primary wide" disabled>
+                Anonymize audio
+              </button>
+              <p id="action-hint" class="small">Choose a recording to begin.</p>
+              <button id="check-connection" class="text" hidden>
+                Check again
+              </button>
+            </div>
+            <section id="result" hidden class="card result-card" aria-live="polite">
+              <div id="progress" hidden>
+                <span class="badge" id="progress-badge"></span>
+                <h2 id="progress-title"></h2>
+                <p id="progress-identity"></p>
+                <div class="activity" aria-hidden="true"></div>
+                <p id="progress-note" class="small"></p>
+                <a href="/how-it-works#process" data-nav class="text"
+                  >About the process ↗</a
+                >
+              </div>
+              <div id="result-ready" hidden>
+                <h2>Your audio is ready.</h2>
+                <div class="row">
+                  <div id="take-identity" class="identity"></div>
+                  <span id="take-duration" class="small"></span>
+                </div>
+                <div id="result-player"></div>
+                <div class="actions result-actions">
+                  <button id="download-take" class="primary">
+                    ↓ Download WAV</button
+                  ><button id="another-voice" class="secondary">
+                    Try another voice
+                  </button>
+                </div>
+                <div id="take-history" hidden>
+                <hr />
+                <div class="row">
+                  <p>Other versions</p>
+                  <span id="take-count" class="small"></span>
+                </div>
+                <div id="take-list" class="actions"></div>
+                </div>
+              </div>
+              <div id="lifecycle-state" hidden></div>
+              <p id="job-error" class="error" role="alert" hidden></p>
+              <div id="lifecycle" class="row" hidden>
+                <span id="expiry" class="small"></span
+                ><button id="delete-files" class="danger text">
+                  Delete files
+                </button>
+              </div>
+            </section>
+          </div>
+          <p class="small content-note">
+            Changing your voice does not remove names or other details you say.
+          </p>
+        </section>
+        <section id="help-page" hidden>
+          <div class="help-intro">
+            <div>
+              <span class="badge">HOW IT WORKS</span>
+              <h1>Using PaperVoice</h1>
+              <p>
+                What this tool changes, how to get a good result, and what
+                happens to your files.
+              </p>
+              <nav class="actions help-links">
+                <a href="/how-it-works#process" data-nav class="secondary"
+                  >The process</a
+                ><a href="/how-it-works#files" data-nav class="secondary"
+                  >Your files</a
+                ><a href="/how-it-works#faq" data-nav class="secondary"
+                  >Questions</a>
+              </nav>
+            </div>
+            <img
+              src="/static/assets/v04-help-imgPaperKitStandingCharacter.svg"
+              alt=""
+            />
+          </div>
+          <details class="card"><summary>Listen to an example</summary><div id="home-player"></div></details>
+          <section id="process">
+            <h2>From your recording to a new voice.</h2>
+            <div class="steps">
+              <article class="card">
+                <span class="hand">01</span>
+                <h3>Read the speech</h3>
+                <p>
+                  The model extracts speech content and pitch information from
+                  your recording.
+                </p>
+              </article>
+              <article class="card">
+                <span class="hand">02</span>
+                <h3>Use a preset voice</h3>
+                <p>
+                  Your chosen speaker preset provides the identity used for the
+                  new recording.
+                </p>
+              </article>
+              <article class="card">
+                <span class="hand">03</span>
+                <h3>Build the audio</h3>
+                <p>
+                  The speech generator combines these signals to produce a new
+                  waveform.
+                </p>
+              </article>
+            </div>
+          </section>
+          <div class="two-columns">
+            <article class="card">
+              <h2>What changes</h2>
+              <p>
+                Voice characteristics that can help identify a speaker. The
+                result uses your selected preset voice.
+              </p>
+            </article>
+            <article class="card soft">
+              <h2>What stays in the audio</h2>
+              <p>
+                The system aims to preserve your message. Names, phone numbers
+                and other details you say can still be heard.
+              </p>
+            </article>
+          </div>
+          <section id="files" class="card">
+            <h2>File storage and deletion</h2>
+            <div class="file-steps">
+              <div>
+                <h3>Upload</h3>
+                <p>Your file is sent when you choose Anonymize audio.</p>
+              </div>
+              <div>
+                <h3>Keep</h3>
+                <p>
+                  The uploaded recording and its takes share a one-hour expiry.
+                </p>
+              </div>
+              <div>
+                <h3>Delete</h3>
+                <p>
+                  Delete files removes that recording and all its saved takes
+                  from the service.
+                </p>
+              </div>
+              <div>
+                <h3>Download</h3>
+                <p>Files you have downloaded stay on your own device.</p>
+              </div>
+            </div>
+            <p class="small">
+              Your session shows the actual expiry time. Creating another take
+              does not extend it. Files already transferred to your device
+              cannot be recalled.
+            </p>
+          </section>
+          <section id="faq">
+            <h2>Common questions</h2>
+            <div id="faq-items"></div>
+          </section>
+        </section>
+      </main>
+      <footer>
+        <nav aria-label="Footer">
+          <a href="/how-it-works#files" data-nav>Files &amp; privacy</a>
+        </nav>
+      </footer>
+    </div>
+    <dialog id="recorder" aria-labelledby="rec-title">
+      <h2 id="rec-title">Record your voice</h2>
+      <p id="rec-status" role="status"></p><p id="rec-time" class="hand"></p>
+      <p class="small">Your clip stays on this device until you choose Anonymize audio.</p>
+      <div class="actions"><button class="primary" id="rec-stop" disabled>Stop &amp; review</button><button id="rec-cancel">Cancel</button></div>
+    </dialog>
+    <dialog id="overlay" aria-labelledby="overlay-title">
+      <div class="row">
+        <h2 id="overlay-title"></h2>
+        <button id="overlay-close">Close</button>
+      </div>
+      <div id="overlay-content"></div>
+    </dialog>
+    <noscript>Enable JavaScript to use PaperVoice.</noscript>
+  </body>
+</html>

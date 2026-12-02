@@ -1,5 +1,5 @@
 import pytest
-from speaker_anon.metrics import wer,corpus_wer,eer,normalize,enroll
+from core.metrics import wer,corpus_wer,eer,normalize,enroll
 
 def test_weighted_wer():
     a=wer("A","B")
