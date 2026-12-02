@@ -134,7 +134,7 @@ flowchart TD
 
 ## 产品运行
 
-**在线产品：[打开PaperVoice](https://120.46.95.105/)。**
+**在线产品：[PaperVoice](https://120.46.95.105/)**
 
 ### 运行环境
 
