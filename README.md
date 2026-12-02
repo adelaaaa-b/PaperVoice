@@ -22,6 +22,11 @@ flowchart TD
     A --> P["网页：试听、对比、下载"]
     A --> V["实验：ASR和ASV评价"]
     V --> R["实验报告、统计表和案例"]
+    classDef neutral fill:#F2F2F2,stroke:#777777,color:#222222,stroke-width:1px
+    classDef focus fill:#DADADA,stroke:#666666,color:#222222,stroke-width:1.5px
+    class W,B,E,M,A,P,V,R neutral
+    class C focus
+    linkStyle default stroke:#777777,stroke-width:1.5px
 ```
 
 **推理流程。** 输入统一为16kHz单声道。wav2vec2与TDNN-F提取内容特征，VQ48用48个码字约束内容表示；YAAPT提取F0音高，HiFi-GAN根据内容、处理后的F0和目标身份生成语音。各模块按时间对齐，生成后裁去输入补齐部分，保存完整WAV。
